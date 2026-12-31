@@ -1,0 +1,46 @@
+# Owner documents and local configuration
+*.[pP][dD][fF]
+*.docx
+.env*
+!.env.example
+*.pem
+*.key
+*.pfx
+*credentials*.json
+*secret*.json
+.aws/
+.codex/
+.agents/
+.wrangler/
+.vercel/
+.supabase/
+.local/
+private/
+# Evidence, experiments and checkpoints
+uploads/
+evidence/
+datasets/
+models/
+*.onnx
+*.pt
+*.safetensors
+*.h5
+*.tflite
+*.sqlite*
+*.wav
+*.m4a
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+# Generated output
+node_modules/
+.next/
+dist/
+coverage/
+*.log
+.venv/
+__pycache__/
+.DS_Store
+Thumbs.db
