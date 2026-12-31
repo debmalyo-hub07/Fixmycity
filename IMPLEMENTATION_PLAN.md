@@ -1,10 +1,10 @@
 # FixMyCity rebuild
 
-**Phase 1 approved and tested.** See the [handoff and limits](docs/phase-01.md) and [decisions](docs/decisions.md). Hosting remains provisional. Ask for the owner's choice before Phase 2. Revisit visual realism in Phase 13.
+**Phase 2 approved.** The owner selected [SQL migrations and typed Drizzle queries](docs/database.md). See [verification and limits](docs/phase-02.md) and [decisions](docs/decisions.md). Hosting remains provisional. Ask before Phase 3. Revisit visual realism in Phase 13.
 
 Rebuild FixMyCity as a web app where citizens can report local problems and follow repairs from inspection to final review. Use the working system and measured results to update the original résumé entry.
 
-The [proposed implementation phases](./IMPLEMENTATION_PHASES.md) connect the requirements below to delivery order, verification and handoff. Only the first phase has a detailed task list. Refine each later phase using the preceding results.
+The [proposed implementation phases](./IMPLEMENTATION_PHASES.md) connect the requirements below to delivery order, verification and handoff. The database phase has a separate verification guide. Refine each later phase using the preceding results.
 
 **Owner choice at every phase.** Before implementation in each of the 15 phases, explain the recommended path, realistic alternatives and tradeoffs for every affected area, including frontend, backend, ML and database work. Ask the owner to choose and wait for the answer. Record the choice in the phase handoff. Ask again if a material decision changes. Follow the [phase decision process](./IMPLEMENTATION_PHASES.md#owner-review-at-every-phase).
 
