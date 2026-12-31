@@ -25,9 +25,8 @@ The tests exercise owner scope, attachment limits, safety and category failures,
 
 ## Project guide
 
-- [Product and requirements](IMPLEMENTATION_PLAN.md) · [Delivery phases](IMPLEMENTATION_PHASES.md) · [Research](PLANNING_RESEARCH.md)
+- [Database architecture](docs/database.md) · [Phase 1](docs/phase-01.md) · [Phase 2](docs/phase-02.md)
 - [Agent instructions](AGENTS.md) · [Decision record](docs/decisions.md) · [Security](SECURITY.md)
-- Open [the storyboard](HOMEPAGE_STORYBOARD.html) locally in a browser to explore a fictional case. The final cinematic sequence belongs to Phase 13.
 
 ## Use and rights
 
