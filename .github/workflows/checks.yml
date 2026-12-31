@@ -17,8 +17,13 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
       - run: npm run typecheck
       - run: npm run db:check
+        env:
+          FMC_BROWSER_TEST: 'yes'
   fixtures:
     runs-on: ubuntu-latest
     timeout-minutes: 6

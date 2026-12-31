@@ -19,6 +19,29 @@ migrate() { query -d rehearsal -f /tmp/fmc/migrate.sql; }
 migrate
 migrate
 test "$(query -d rehearsal -Atc 'SELECT count(*) FROM public.fmc_migration')" = 4
+if [ "${1:-}" = "--portal" ] || [ "${FMC_BROWSER_TEST:-}" = "yes" ]; then
+  # Synthetic local environment. SMTP cannot relay outside Mailpit.
+  mail=$(docker run -d --rm -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit:v1.27.0)
+  trap 'docker stop -t 2 "$container" "$mail" >/dev/null' EXIT
+  city=$(query -d rehearsal -Atq -c "INSERT INTO civic.municipality(name) VALUES('Example borough') RETURNING id")
+  query -d rehearsal -c "INSERT INTO civic.division(city,department) SELECT '$city',name FROM civic.department"
+  echo "Use http://localhost:3000 and local mailbox http://127.0.0.1:8025"
+  echo "Register owner@example.test as a citizen before using /admin/owner"
+  (
+    export FMC_LOCAL_TRIAL=yes FMC_TRIAL_PORT="$port" FMC_TRIAL_SECRET="$secret" FMC_LOCAL_SECRET="$(openssl rand -hex 32)"
+    export FMC_OWNER_EMAIL=owner@example.test FMC_OWNER_CITY="$city" FMC_ALLOW_LOCAL_ADMIN=yes NEXT_TELEMETRY_DISABLED=1
+    if [ "${FMC_BROWSER_TEST:-}" = "yes" ]; then
+      node node_modules/next/dist/bin/next start --hostname 127.0.0.1 &
+      server=$!
+      trap 'kill "$server"' EXIT
+      curl --fail --silent --retry 15 --retry-connrefused --retry-delay 1 http://localhost:3000/ >/dev/null
+      node auth/browser.mjs
+    else
+      npm run start
+    fi
+  )
+  if [ "${1:-}" = "--portal" ]; then exit 0; fi
+fi
 # Verify transactional rollback of the entire initial release on an empty target.
 query -c 'CREATE DATABASE rollback_test'
 query -d rollback_test <<'SQL'

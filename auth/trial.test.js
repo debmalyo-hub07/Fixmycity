@@ -43,7 +43,7 @@ test('isolated Better Auth and portal policies',async t=>{
   const fresh=await run('login',next)
   await owner.query("UPDATE authn.portal_session SET active=now()-interval '8 days'")
   assert.equal((await run('activity',{},fresh.cookie)).signedIn,false)
-  const {rows:[{uid}]}=await pool.query('SELECT uid FROM member')
+  const {rows:[{uid}]}=await pool.query('SELECT id AS uid FROM "user" WHERE email=$1',[address])
   const {rows:[{city}]}=await owner.query("SELECT city FROM civic.division WHERE department='Drainage' LIMIT 1")
   const {rows:[{id}]}=await owner.query(`INSERT INTO civic.profile(person_id,kind)
     SELECT person,'professional' FROM authn.member WHERE uid=$1 RETURNING id`,[uid])
@@ -52,7 +52,7 @@ test('isolated Better Auth and portal policies',async t=>{
   const {symmetricEncrypt}=await import('better-auth/crypto')
   const {generateSecret}=await import('otplib')
   const data=generateSecret()
-  await pool.query('UPDATE member SET factor=$1',[await symmetricEncrypt({key:secret,data})])
+  await pool.query('UPDATE member SET factor=$1 WHERE uid=$2',[await symmetricEncrypt({key:secret,data}),uid])
   const credentials={...next,portal:'worker',totp:await generate({secret:data})}
   const worker=await run('login',credentials)
   assert.ok(worker.cookie)

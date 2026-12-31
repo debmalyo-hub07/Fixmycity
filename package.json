@@ -6,6 +6,10 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "next dev --webpack --hostname 127.0.0.1",
+    "auth:local": "bash db/check.sh --portal",
+    "build": "next build --webpack",
+    "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "db:check": "bash db/check.sh",
     "test": "node --test phase1/intake.test.js",
@@ -34,6 +38,7 @@
     "@types/qrcode": "1.5.6",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "playwright-core": "1.66.1",
     "typescript": "7.1.2"
   }
 }
