@@ -5,6 +5,8 @@ import {connect} from './trial.js'
 
 const {owner, app, one, as, close}=connect('rehearsal')
 const exec=(s,args)=>owner.query(s,args)
+// Drizzle wraps the PostgreSQL exception with the query. Verify the actual cause.
+const rejected = message => error => error.cause?.code==='P0001' && error.cause.message===message
 
 test('synthetic database rehearsal', async t=>{
   t.after(close)
@@ -49,30 +51,30 @@ test('synthetic database rehearsal', async t=>{
     await assert.rejects(draft(20.5,120),/check constraint/)
     const unconfirmed=await draft(86,20,false)
     await attach(unconfirmed,1)
-    await assert.rejects(resident.register(unconfirmed),/not eligible/)
+    await assert.rejects(resident.register(unconfirmed),rejected('not eligible'))
     for (const [x,y] of [[87,20.5],[20.5,86.5],[89,20]]) {
       const id=await draft(x,y)
       await attach(id,1)
       await resident.register(id)
-      await assert.rejects(resident.review(id,roads),/routing required/)
+      await assert.rejects(resident.review(id,roads),rejected('review routing required'))
     }
     await attach(rid,1,'supporting')
-    await assert.rejects(resident.register(rid),/not eligible/)
+    await assert.rejects(resident.register(rid),rejected('not eligible'))
     await attach(rid,2)
     await attach(rid,3,'supporting','blocked')
-    await assert.rejects(resident.register(rid),/not eligible/)
+    await assert.rejects(resident.register(rid),rejected('not eligible'))
     await exec('DELETE FROM civic.media WHERE report_id=$1 AND slot=3',[rid])
     await attach(rid,3,'firsthand','pending')
-    await assert.rejects(resident.register(rid),/not eligible/)
+    await assert.rejects(resident.register(rid),rejected('not eligible'))
     await exec("UPDATE civic.media SET screening='clear' WHERE report_id=$1",[rid])
     await assert.rejects(attach(rid,4),/check constraint/)
     await attach(rid,4,'voice')
-    await assert.rejects(as(outsider).register(rid),/denied/)
+    await assert.rejects(as(outsider).register(rid),rejected('denied'))
     await Promise.all([resident.register(rid),resident.register(rid)])
     assert.equal(await one('SELECT count(*)::int FROM civic.job WHERE report_id=$1',[rid]),1)
     await assert.rejects(exec('DELETE FROM civic.media WHERE report_id=$1',[rid]),/draft required/)
   })
-  if (!t.passed && !(await resident.paths(rid)).length) return
+  if (!(await resident.paths(rid)).length) return
   const demo=(await resident.paths(rid))[0].id
   await t.test('private by default and read projections',async()=>{
     assert.equal((await resident.report(rid)).length,1)
@@ -81,7 +83,7 @@ test('synthetic database rehearsal', async t=>{
     assert.deepEqual((await app.query('SELECT id FROM civic.report')).rows,[])
     await assert.rejects(app.query('SELECT object_ref FROM civic.media'),/permission denied/)
     await assert.rejects(app.query('SELECT * FROM civic.job'),/permission denied/)
-    await assert.rejects(resident.review(rid,east),/routing required/)
+    await assert.rejects(resident.review(rid,east),rejected('review routing required'))
     await resident.review(rid,roads)
     assert.equal(await one("SELECT count(*)::int FROM civic.consent WHERE purpose='training'"),0)
   })
@@ -91,12 +93,12 @@ test('synthetic database rehearsal', async t=>{
       assert.deepEqual(await api.report(rid),[])
     for(const api of [admin.api,officer.api]){
       assert.deepEqual((await api.paths(rid)).map(p=>p.kind),['staff'])
-      await assert.rejects(api.advance(demo,0),/denied/)
+      await assert.rejects(api.advance(demo,0),rejected('denied'))
     }
-    await assert.rejects(resident.advance(tid,0),/denied/)
+    await assert.rejects(resident.advance(tid,0),rejected('denied'))
     const race=await Promise.allSettled([resident.advance(demo,0),resident.advance(demo,0)])
     assert.equal(race.filter(x=>x.status==='fulfilled').length,1)
-    assert.match(race.find(x=>x.status==='rejected').reason.message,/stale version/)
+    assert.ok(rejected('stale version')(race.find(x=>x.status==='rejected').reason))
     assert.equal((await resident.history(demo)).length,1)
     assert.deepEqual(await officer.api.history(demo),[])
     assert.equal((await officer.api.paths(rid))[0].version,0)
