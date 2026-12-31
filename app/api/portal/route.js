@@ -39,7 +39,7 @@ export async function POST(request){
     const body=await request.json()
     const {cookie,clear,...result}=await service(body,{raw:request.cookies.get('fmc_local')?.value,
       ip:'127.0.0.1',adminAllowed:process.env.FMC_ALLOW_LOCAL_ADMIN==='yes'})
-    const response=respond(result)
+    const response=respond({...result,clear:!!clear})
     if(clear)response.cookies.delete('fmc_local')
     else if(cookie)response.cookies.set('fmc_local',cookie,{
       httpOnly:true,sameSite:'strict',path:'/',maxAge:durations[result.role][1]})

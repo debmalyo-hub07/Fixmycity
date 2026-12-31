@@ -88,5 +88,8 @@ try {
   await page.getByText('Switch accounts?',{exact:true}).waitFor()
   await click('Sign out')
   await page.getByText('Welcome back',{exact:true}).waitFor()
+  await visit('admin/login')
+  await page.getByText('Welcome back',{exact:true}).waitFor()
+  assert.ok(!(await page.context().cookies()).some(c=>c.name==='fmc_local'))
   console.log('Wrong portal denied and sign-out passed')
 } finally {await browser.close()}

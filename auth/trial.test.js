@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Pool } from 'pg'
 import { generate } from 'otplib'
+import { OAuth2Client } from 'google-auth-library'
 import { createService } from './service.js'
 import { token } from './core.js'
 const database='rehearsal',port=Number(process.env.FMC_TRIAL_PORT),password=process.env.FMC_TRIAL_SECRET
@@ -16,7 +17,7 @@ test('isolated Better Auth and portal policies',async t=>{
   const owner=new Pool({...options,user:'postgres'})
   t.after(()=>Promise.all([pool.end(),owner.end()]))
   const codes={}
-  const handle=createService({pool,secret,origin:'http://localhost:3000',
+  const handle=createService({pool,secret,origin:'http://localhost:3000',googleId:'synthetic',
     send:async (address,code,purpose)=>{codes[purpose]=code}})
   const run=(action,data={},raw)=>handle({portal:'citizen',action,...data},{ip:'127.0.0.1',raw})
   await assert.rejects(pool.query('SELECT id FROM civic.report'),/permission denied/)
@@ -60,4 +61,37 @@ test('isolated Better Auth and portal policies',async t=>{
   await owner.query('UPDATE civic.appointment SET suspended=true WHERE id=$1',[appt])
   await assert.rejects(run('status',{portal:'worker'},worker.cookie))
   await run('logout',{},worker.cookie)
+
+  await t.test('explicit Google linking and Google-first password setup with a simulated verifier',async()=>{
+    let claims={}
+    t.mock.method(OAuth2Client.prototype,'verifyIdToken',async()=>({getPayload:()=>claims}))
+    async function google(address,sub,wrongNonce=false) {
+      const {nonce,ticket}=await run('google-start')
+      claims={email_verified:true,sub,email:address,nonce:wrongNonce?'wrong':nonce}
+      return run('google',{ticket,credential:'fixture'})
+    }
+    await assert.rejects(google(address,'linked-id',true))
+    const wrong=await google(address,'linked-id')
+    assert.equal(wrong.step,'link')
+    await run('send',{purpose:'google',email:address})
+    await assert.rejects(run('link',{ticket:wrong.ticket,password:token(),code:codes.google}))
+    assert.equal((await google(address,'linked-id')).step,'link')
+    await owner.query("UPDATE authn.challenge SET sent=now()-interval '2 minutes'")
+    await run('send',{purpose:'google',email:address})
+    const {ticket}=await google(address,'linked-id')
+    const linked=await run('link',{ticket,password:next.password,code:codes.google})
+    assert.ok(linked.cookie)
+    assert.equal((await google(address,'linked-id')).role,'citizen')
+    const first='synthetic.test.account@gmail.com'
+    const onboarding=await google(first,'second-id')
+    assert.equal(onboarding.step,'complete')
+    assert.equal(onboarding.verifyEmail,false)
+    assert.ok((await run('complete',{...person,ticket:onboarding.ticket})).recovery)
+    const newPass=token()
+    await assert.rejects(run('login',{email:first,password:newPass}))
+    await run('send',{purpose:'reset',email:first})
+    await run('reset',{email:first,password:newPass,code:codes.reset})
+    assert.ok((await run('login',{email:first,password:newPass})).cookie)
+    assert.ok((await google(first,'second-id')).cookie)
+  })
 })
