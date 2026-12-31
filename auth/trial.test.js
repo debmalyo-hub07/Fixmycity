@@ -46,6 +46,18 @@ test('isolated Better Auth and portal policies',async t=>{
   assert.equal((await run('activity',{},fresh.cookie)).signedIn,false)
   const {rows:[{uid}]}=await pool.query('SELECT id AS uid FROM "user" WHERE email=$1',[address])
   const {rows:[{city}]}=await owner.query("SELECT city FROM civic.division WHERE department='Drainage' LIMIT 1")
+  await t.test('even a verified administrator cannot approve their own application',async()=>{
+    const {staffService}=await import('./staff.js')
+    const staff=staffService({pool},{digest:value=>value})
+    const {rows:[{id}]}=await pool.query(`INSERT INTO invitation
+      (digest,issuer,email,duty,city,department,designation,area,applicant,state,expires)
+      VALUES($1,$2,$3,'oic',$4,'Drainage','Officer','Test',$2,'applied',now()+interval '1 hour') RETURNING id`,
+      [token(),uid,address,city])
+    const session=token()
+    await assert.rejects(staff.decide({portal:'admin',uid,city,is_owner:true},session,
+      {session,city,id,action:'approve'}),/verification failed/)
+    assert.equal((await pool.query('SELECT state FROM invitation WHERE id=$1',[id])).rows[0].state,'applied')
+  })
   const {rows:[{id}]}=await owner.query(`INSERT INTO civic.profile(person_id,kind)
     SELECT person,'professional' FROM authn.member WHERE uid=$1 RETURNING id`,[uid])
   const {rows:[{id:appt}]}=await owner.query(`INSERT INTO civic.appointment(profile_id,city,duty,department)

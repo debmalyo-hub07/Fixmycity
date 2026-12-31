@@ -66,7 +66,7 @@ export function providers({pool,secret,origin,send,googleId}) {
     const key=digest('otp',address,purpose)
     const proof=digest(key,z.string().regex(/^\d{6}$/).parse(code))
     const hit=await row(pool,`UPDATE challenge SET attempts=attempts+1,
-      expires=CASE WHEN proof=$2 THEN now() ELSE expires END
+      expires=CASE WHEN proof=$2 THEN '-infinity'::timestamptz ELSE expires END
       WHERE subject=$1 AND expires>now() AND attempts<5 RETURNING proof`,[key,proof])
     requireValid(hit && timingSafeEqual(Buffer.from(hit.proof),Buffer.from(proof)))
   }
