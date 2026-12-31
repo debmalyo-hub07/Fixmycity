@@ -1,0 +1,35 @@
+name: Phase 1 checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+      - run: npm run bench
+  boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check shared edges in an isolated disposable PostGIS container
+        run: |
+          docker run -d --name probe --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgis/postgis:16-3.5
+          for attempt in {1..60}; do
+            if docker exec probe pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec -i probe psql -U postgres -v ON_ERROR_STOP=1 < phase1/boundary.sql

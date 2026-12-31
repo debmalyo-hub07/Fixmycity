@@ -1,0 +1,10 @@
+{
+  "name": "fixmycity-feasibility",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "test": "node --test phase1/intake.test.js",
+    "bench": "node --max-old-space-size=128 phase1/bench.js"
+  }
+}
