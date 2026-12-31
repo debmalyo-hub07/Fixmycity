@@ -89,3 +89,11 @@ REVOKE UPDATE, DELETE ON security_log FROM fmc_auth;
 GRANT USAGE ON SCHEMA civic TO fmc_auth;
 GRANT SELECT ON civic.person,civic.profile,civic.appointment,civic.municipality,civic.division TO fmc_auth;
 GRANT INSERT ON civic.person,civic.profile,civic.appointment TO fmc_auth;
+-- Trusted server identity service only. No access to civic reports or evidence.
+CREATE POLICY authn_read_person ON civic.person FOR SELECT TO fmc_auth USING (true);
+CREATE POLICY authn_read_profile ON civic.profile FOR SELECT TO fmc_auth USING (true);
+CREATE POLICY authn_read_appointment ON civic.appointment FOR SELECT TO fmc_auth USING (true);
+CREATE POLICY authn_person ON civic.person FOR INSERT TO fmc_auth WITH CHECK (enabled);
+CREATE POLICY authn_profile ON civic.profile FOR INSERT TO fmc_auth WITH CHECK (true);
+CREATE POLICY authn_appointment ON civic.appointment FOR INSERT TO fmc_auth
+  WITH CHECK (EXISTS (SELECT FROM civic.profile p WHERE p.id=profile_id AND p.kind='professional'));

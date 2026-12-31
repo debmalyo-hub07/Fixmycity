@@ -19,6 +19,8 @@ test('isolated Better Auth and portal policies',async t=>{
   const handle=createService({pool,secret,origin:'http://localhost:3000',
     send:async (address,code,purpose)=>{codes[purpose]=code}})
   const run=(action,data={},raw)=>handle({portal:'citizen',action,...data},{ip:'127.0.0.1',raw})
+  await assert.rejects(pool.query('SELECT id FROM civic.report'),/permission denied/)
+  await assert.rejects(pool.query('SELECT object_ref FROM civic.media'),/permission denied/)
   await run('send',{email:address,purpose:'signup'})
   await assert.rejects(run('signup',{...person,code:'bad'}))
   const {recovery}=await run('signup',{...person,code:codes.signup})
