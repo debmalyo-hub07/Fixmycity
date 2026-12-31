@@ -11,13 +11,37 @@ done
 port=$(docker port "$container" 5432/tcp | cut -d: -f2)
 docker cp db "$container":/tmp/fmc
 query() { docker exec -i "$container" psql -X -U postgres -v ON_ERROR_STOP=1 "$@"; }
-query -c 'CREATE ROLE fmc_app NOLOGIN; CREATE ROLE fmc_jobs NOLOGIN;'
+query -c 'CREATE ROLE fmc_app NOLOGIN; CREATE ROLE fmc_jobs NOLOGIN; CREATE ROLE fmc_auth NOLOGIN;'
+query -c "CREATE ROLE fixture_auth LOGIN PASSWORD '$secret' IN ROLE fmc_auth;"
 query -c "CREATE ROLE fixture_api LOGIN PASSWORD '$secret' IN ROLE fmc_app;"
 query -c 'CREATE DATABASE rehearsal'
 migrate() { query -d rehearsal -f /tmp/fmc/migrate.sql; }
 migrate
 migrate
-test "$(query -d rehearsal -Atc 'SELECT count(*) FROM public.fmc_migration')" = 3
+test "$(query -d rehearsal -Atc 'SELECT count(*) FROM public.fmc_migration')" = 4
+if [ "${1:-}" = "--portal" ] || [ "${FMC_BROWSER_TEST:-}" = "yes" ]; then
+  # Synthetic local environment. SMTP cannot relay outside Mailpit.
+  mail=$(docker run -d --rm -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit:v1.27.0)
+  trap 'docker stop -t 2 "$container" "$mail" >/dev/null' EXIT
+  city=$(query -d rehearsal -Atq -c "INSERT INTO civic.municipality(name) VALUES('Example borough') RETURNING id")
+  query -d rehearsal -c "INSERT INTO civic.division(city,department) SELECT '$city',name FROM civic.department"
+  echo "Use http://localhost:3000 and local mailbox http://127.0.0.1:8025"
+  echo "Register owner@example.test as a citizen before using /admin/owner"
+  (
+    export FMC_LOCAL_TRIAL=yes FMC_TRIAL_PORT="$port" FMC_TRIAL_SECRET="$secret" FMC_LOCAL_SECRET="$(openssl rand -hex 32)"
+    export FMC_OWNER_EMAIL=owner@example.test FMC_OWNER_CITY="$city" FMC_ALLOW_LOCAL_ADMIN=yes NEXT_TELEMETRY_DISABLED=1
+    if [ "${FMC_BROWSER_TEST:-}" = "yes" ]; then
+      node node_modules/next/dist/bin/next start --hostname 127.0.0.1 &
+      server=$!
+      trap 'kill "$server"' EXIT
+      curl --fail --silent --retry 15 --retry-connrefused --retry-delay 1 http://localhost:3000/ >/dev/null
+      node auth/browser.mjs
+    else
+      npm run start
+    fi
+  )
+  if [ "${1:-}" = "--portal" ]; then exit 0; fi
+fi
 # Verify transactional rollback of the entire initial release on an empty target.
 query -c 'CREATE DATABASE rollback_test'
 query -d rollback_test <<'SQL'
@@ -25,6 +49,7 @@ BEGIN;
 \i /tmp/fmc/migrations/001_core.sql
 \i /tmp/fmc/migrations/002_permissions.sql
 \i /tmp/fmc/migrations/003_transfer.sql
+\i /tmp/fmc/migrations/004_auth.sql
 ROLLBACK;
 SQL
 test "$(query -d rollback_test -Atc "SELECT to_regnamespace('civic') IS NULL")" = t
@@ -33,3 +58,4 @@ docker exec "$container" pg_dump -U postgres -Fc -d rehearsal -f /tmp/fixture.du
 query -c 'CREATE DATABASE restored'
 docker exec "$container" pg_restore -U postgres -d restored --exit-on-error /tmp/fixture.dump
 FMC_TRIAL_PORT="$port" FMC_TRIAL_SECRET="$secret" node --test db/restore.test.js
+FMC_TRIAL_PORT="$port" FMC_TRIAL_SECRET="$secret" node --test auth/trial.test.js

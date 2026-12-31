@@ -1,0 +1,66 @@
+*{box-sizing:border-box}
+:root{font-family:"Segoe UI",Arial,sans-serif;color:#112f33;background:#fbfaf4;--teal:#006157}
+body,h1,h2,h3,p{margin:0}
+main{display:grid;grid-template-columns:1fr 1fr;min-height:100svh}
+aside{position:relative;background:#092f36;isolation:isolate;color:#fff7e7;overflow:hidden;min-height:680px;padding:clamp(32px,4vw,74px)}
+.wordmark{display:flex;align-items:center;gap:10px;font-weight:750;font-size:26px;letter-spacing:-1.2px}
+.wordmark svg{color:#9ce8ce}
+.story{margin-top:clamp(54px,10vh,140px);text-shadow:0 2px 22px #05283166}
+h2{font-size:clamp(56px,6.3vw,114px);line-height:.97;letter-spacing:-.065em}
+h2 em{font-family:Georgia,serif;font-weight:400;font-size:1.1em;letter-spacing:-.06em}
+.story p{font-size:clamp(16px,1.35vw,21px);max-width:37ch;margin-top:26px;line-height:1.52;color:#eff8ee}
+.sky{position:absolute;width:100%;height:auto;bottom:0;left:0;z-index:-2}
+aside:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#092f36 0%,#092f36d9 28%,#092f3600 64%,transparent 88%,#082631cf)}
+aside small{position:absolute;bottom:28px;left:clamp(32px,4vw,74px);letter-spacing:.03em}
+.panel{display:flex;justify-content:center;padding:42px 9% 25px}
+.inner{width:100%;max-width:430px;display:flex;flex-direction:column;gap:48px;justify-content:space-between}
+.form{display:grid;gap:16px}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.tabs{justify-content:space-between;gap:2px;border-bottom:1px solid #d9ded6}
+.tabs a{padding:10px 6px 15px;color:#556964;border-bottom:3px solid transparent;font-weight:500}
+.tabs [aria-current]{color:var(--teal);border-color:var(--teal);font-weight:700}
+a,button{font-family:inherit;color:var(--teal);font-weight:600;font-size:14px;cursor:pointer;text-decoration:none}
+a:hover,button:not(.solid):hover{text-decoration:underline}
+button{background:none;border:0;padding:0;min-height:42px}
+.eyebrow{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:var(--teal)}
+h1{font-size:clamp(32px,3.5vw,52px);letter-spacing:-.05em;line-height:1.06;overflow-wrap:anywhere}
+p,.join{color:#506460;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+form{display:grid;gap:18px;margin-top:10px;min-width:0}
+label{display:grid;gap:8px;font-size:14px;font-weight:600;min-width:0}
+input,select{width:100%;min-width:0;border-radius:11px;border:1px solid #bccac1;color:#183b38;background:#fffefa;padding:0 15px;font:400 16px inherit;font-family:inherit;font-size:16px;height:52px}
+input:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #389080;outline-offset:3px}
+.password{position:relative}
+.password input{padding-right:48px}
+.eye{position:absolute;right:4px;top:4px;width:44px;height:44px;display:grid;place-items:center}
+.forgot{text-align:right;margin-top:-7px}
+.solid,.google{display:flex;justify-content:center;align-items:center;gap:12px;position:relative;width:100%;min-height:52px;border-radius:11px;font-size:16px}
+.solid{background:#005c54;color:white}
+.solid:hover{background:#004940}
+.solid span{position:absolute;right:20px;font-size:24px;font-weight:400}
+.google{border:1px solid #bccac1;color:#233e3a;background:#fffefa}
+.google b{font:700 21px Arial;color:#356fba}
+.divider{display:flex;align-items:center;gap:14px;font-size:13px;color:#627670}
+.divider:before,.divider:after{content:'';height:1px;flex:1;background:#d8dfd7}
+.join{text-align:center;font-size:14px;margin-top:8px}
+footer{font-size:13px;color:#576965;text-align:center}
+footer span{font-size:18px;vertical-align:middle;color:var(--teal)}
+.otp,.device{display:flex;gap:20px;align-items:center;justify-content:space-between}
+.otp button{flex-shrink:0;align-self:flex-end}
+summary{cursor:pointer;font-weight:600;padding:12px 0}
+details,section,.device{border-top:1px solid #d8dfd7;padding:8px 0}
+section button{margin-right:20px}
+output,[role=status]{overflow-wrap:anywhere;padding:15px;background:#e1f2e9;border-radius:10px;color:#16473c;font-size:14px}
+@media(min-width:761px){aside{position:sticky;top:0;height:100svh}.sky{max-height:75%;object-fit:cover}}
+@media(max-width:760px){
+ main{display:block}
+ aside{min-height:0;height:145px;padding:24px}
+ .wordmark{font-size:22px}
+ .story,aside small{display:none}
+ .sky{width:100%;height:100%;object-fit:cover}
+ aside:after{background:linear-gradient(100deg,#092f36ee,transparent 75%)}
+ .panel{padding:20px 6% 26px}
+ .inner{gap:33px}
+ .form{gap:13px}
+ .tabs a{font-size:13px;padding-inline:3px}
+}
+@media(max-width:420px){.sky{height:auto;bottom:-49px}aside{height:125px}}

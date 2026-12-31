@@ -22,3 +22,10 @@ The owner selected the hybrid approach and asked to preserve zero cost. [PR #1](
 - Keep the internal transfer routine unavailable to runtime roles pending verified staff sessions and step-up checks. Preserve independent timelines, append-only events and a versioned current state.
 
 See the [architecture and ER diagram](database.md) and [Phase 2 evidence](phase-02.md).
+
+## Phase 3 · 2026-12-31
+
+- Use Better Auth for password credentials and application policies for sessions, linking, recovery and staff enrollment. Keep authentication separate from complaint access. Rehearse with PostgreSQL and Mailpit on loopback at zero provider cost.
+- Require verified passkeys for admins and OICs. Enroll two credentials for the original administrator. Workers use TOTP. Citizens may enroll a passkey. Require a new passkey assertion for each administrator invitation decision.
+- Use a split layout with a custom dusk skyline, warm ivory form and deep teal controls. Keep motion work in Phase 13.
+- Keep the four owner planning documents local and ignored. Publish implementation evidence, setup and security limits here. See the [Phase 3 handoff](phase-03.md).

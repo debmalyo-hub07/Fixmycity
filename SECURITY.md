@@ -1,6 +1,6 @@
 # Security during development
 
-Treat this branch as an offline experiment. Its test issuer, simulated decisions and caller-supplied identities are unsafe for real traffic. Do not expose them through a web server or production build.
+Use only fictional data on loopback. Never expose the [local authentication rehearsal](docs/authentication.md), test issuer, local mailbox or simulated intake through a public host or tunnel. Anyone with mailbox access can see temporary codes. Never share codes, cookies, invitation keys or authenticator secrets. Production access requires a separate review of trusted network boundaries, provider configuration and recovery controls.
 
 Report concerns privately to the repository owner. Use GitHub private vulnerability reporting if enabled. If no private channel is available, request one without disclosing details. Never put secrets, personal data or exploit details in public issues or logs. Include the affected commit, expected behavior and a minimal synthetic reproduction in the private report.
 
