@@ -1,6 +1,6 @@
 # FixMyCity implementation phases
 
-This sequence supports the [implementation plan](./IMPLEMENTATION_PLAN.md). [Phase 1 local checks passed](docs/phase-01.md). Hosting remains provisional. Phases 2–15 await owner approval. The [numbered acceptance checks](./IMPLEMENTATION_PLAN.md#first-release-acceptance-checks) describe observable behavior. Use fictional records until the safeguards for citizen submissions have passed.
+This sequence supports the [implementation plan](./IMPLEMENTATION_PLAN.md). [Phase 1 local checks passed](docs/phase-01.md). See [Phase 2 verification](docs/phase-02.md). Hosting remains provisional. Phases 3–15 await owner approval. The [numbered acceptance checks](./IMPLEMENTATION_PLAN.md#first-release-acceptance-checks) describe observable behavior. Use fictional records until the safeguards for citizen submissions have passed.
 
 ## Owner review at every phase
 
@@ -49,6 +49,18 @@ Record the selected path, reasons and remaining limitations in the handoff. Reop
 | 1.7 Decision | Keep, revise or replace the proposed hosts based on measurements. Record availability, safety, privacy, maintenance and cost assumptions. | If a model or service fails to fit, record the failure and the smallest follow-up test. Never silently disable screening or enable billing. |
 
 **Exit.** Confirm repository safety, repeatable fixtures and an evidenced hosting direction or a documented need to retest. If a representative model is unavailable, mark hosting provisional. Continue independent local work with clearly labeled test doubles. Block real uploads until the final models pass.
+
+## Phase 2 · Data and permissions
+
+The owner approved SQL migrations and Drizzle. Read the [architecture](docs/database.md) and [verification record](docs/phase-02.md).
+
+| Task | Result to verify |
+| --- | --- |
+| 2.1–2.2 Architecture and migrations | Review the relationships, apply the numbered scripts twice and roll back an initial setup. |
+| 2.3–2.4 Profiles and locations | Isolate identities, active appointments and departments. Test boundary pins and ambiguous routing in PostGIS. |
+| 2.5–2.6 Reports and history | Check opt-in, independent timelines, assignment expiry, a competing update and an atomic transfer. |
+| 2.7–2.8 Evidence, jobs and permissions | Enforce screening, firsthand eligibility and separate consent. Deny raw media references and duplicate jobs. |
+| 2.9–2.10 Rehearsal | Test with synthetic records, restore to a separate database and rerun permission checks. |
 
 ## Later phases
 

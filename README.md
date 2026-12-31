@@ -2,20 +2,24 @@
 
 An independent civic reporting project inspired by SIH 25031. The intended service lets residents document local issues and follow inspection, repairs and review. No municipality receives reports from this repository.
 
-**Phase 1** contains an offline experiment and a design storyboard. The experiment accepts only generated test inputs. There is no live website, authentication, model or public intake.
+**Phase 2** adds a [PostgreSQL/PostGIS database and Drizzle repository](docs/database.md) alongside the offline intake experiment. See the [current handoff](docs/phase-02.md). Everything uses synthetic data. Public intake, authentication and live inference remain off.
 
 ## Run the experiment
 
-Use Git and Node.js 24 with npm. Until [PR #1](https://github.com/debmalyo-hub07/Fixmycity/pull/1) merges, check out its branch.
+Use Git and Node.js 24 with npm. Until [PR #2](https://github.com/debmalyo-hub07/Fixmycity/pull/2) merges, select its branch after cloning.
 
 ```sh
-git clone --branch phase-1/feasibility https://github.com/debmalyo-hub07/Fixmycity.git
+git clone https://github.com/debmalyo-hub07/Fixmycity.git
 cd Fixmycity
+# Only before PR #2 merges
+git switch phase-2/database
+npm ci --ignore-scripts
+npm run typecheck
 npm test
 npm run bench
 ```
 
-After merge use the default branch. There are no npm dependencies, cloud accounts, environment files or installations beyond the tools above. Run in a clean environment without R2 variables. Storage is in memory and resets on exit. CI additionally runs [a boundary probe](phase1/boundary.sql) in disposable PostGIS. Never run it against an existing database.
+For the full database rehearsal use `npm run db:check` on Linux with Bash, OpenSSL and Docker Engine, or inspect the GitHub Actions database job. The runner generates credentials for an isolated database, tests rollback and restore, then removes the container. No hosted account or .env file is required. The Phase 1 experiment runs separately in memory and rejects R2 variables.
 
 The tests exercise owner scope, attachment limits, safety and category failures, temporary grants, service pauses and replay. Each benchmark row describes a simulated burst. Durations use milliseconds and artificial waits. See [results and limits](docs/phase-01.md) before interpreting them.
 

@@ -11,3 +11,14 @@ The owner approved the repository and feasibility phase only. Keep the combined 
 - Record new evidence and superseding choices here. Never treat a preferred host as permission to provision it.
 
 See the [Phase 1 handoff](phase-01.md).
+
+## 2026-12-31 · Phase 2 authorized
+
+The owner selected the hybrid approach and asked to preserve zero cost. [PR #1](https://github.com/debmalyo-hub07/Fixmycity/pull/1) merged into main at 45ee741. No authorization for Phase 3 or a hosted rollout is implied.
+
+- Numbered SQL scripts control schema changes, spatial operations, access rules and atomic writes. Drizzle provides typed projections and transaction-scoped calls. Avoid parallel schema generators.
+- Group the proposed logical modules in one private civic schema for this first database. Use scoped appointments, row policies and column grants to separate data. Keep the database owner separate from application connections.
+- Use synthetic fixtures on disposable Linux CI because the Windows workspace lacks Docker and PostgreSQL. No hosted database, secrets or billing settings are needed. Request private configuration only if a later approved phase needs it.
+- Keep the internal transfer routine unavailable to runtime roles pending verified staff sessions and step-up checks. Preserve independent timelines, append-only events and a versioned current state.
+
+See the [architecture and ER diagram](database.md) and [Phase 2 evidence](phase-02.md).
