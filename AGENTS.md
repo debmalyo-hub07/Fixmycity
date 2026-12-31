@@ -1,6 +1,6 @@
 # Working on FixMyCity
 
-1. Read [current handoff](docs/phase-02.md), [decisions](docs/decisions.md), [roadmap](IMPLEMENTATION_PHASES.md), then relevant sections of [requirements](IMPLEMENTATION_PLAN.md) and [research](PLANNING_RESEARCH.md). Inspect git status, branch, remote and current PR. Preserve local changes.
+1. Read [current handoff](docs/phase-02.md), [decisions](docs/decisions.md) and [architecture](docs/database.md). Consult the owner's local plan, roadmap and research if available. Keep those files and the storyboard untracked. Inspect git status, branch, remote and current PR. Preserve local changes.
 2. **Ask before every phase.** Phases 1 and 2 are authorized. Phase 3 requires a new choice. Present the recommended path, viable free alternatives, evidence, risks, tests and rollback for every affected area including frontend, backend, security, data, ML, hosting and documentation. Wait for the owner's explicit choice before implementation. Reopen material changes. Passing checks or merging a PR never authorizes the next phase.
 3. Scope one phase per branch and PR. Expand tasks after review. Record decisions, dependencies, expected paths and failure paths. Keep the first release web-only and English. Defer cinematic refinements to Phase 13.
 4. Zero cost is mandatory. No billing, metered overage, paid trials, real R2 bindings or quota evasion. Use local fixtures until hosted testing is approved. Ask for configuration only when needed. Have the owner enter secrets in local or provider settings, never in chat.

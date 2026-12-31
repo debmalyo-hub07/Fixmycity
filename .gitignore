@@ -1,4 +1,8 @@
 # Owner documents and local configuration
+/HOMEPAGE_STORYBOARD.html
+/IMPLEMENTATION_PHASES.md
+/IMPLEMENTATION_PLAN.md
+/PLANNING_RESEARCH.md
 *.[pP][dD][fF]
 *.docx
 .env*
