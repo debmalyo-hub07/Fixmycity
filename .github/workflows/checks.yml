@@ -1,4 +1,4 @@
-name: Phase 1 checks
+name: FixMyCity checks
 on:
   pull_request:
   push:
@@ -6,6 +6,19 @@ on:
 permissions:
   contents: read
 jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run db:check
   fixtures:
     runs-on: ubuntu-latest
     timeout-minutes: 6

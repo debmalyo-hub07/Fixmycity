@@ -2,9 +2,22 @@
   "name": "fixmycity-feasibility",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=24"},
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
+    "typecheck": "tsc --noEmit",
+    "db:check": "bash db/check.sh",
     "test": "node --test phase1/intake.test.js",
     "bench": "node --max-old-space-size=128 phase1/bench.js"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "typescript": "7.1.2"
   }
 }
