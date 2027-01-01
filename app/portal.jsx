@@ -109,6 +109,7 @@ export default function Portal({portal,initial}){
     <output>{flow.key||flow.recovery}</output><a href={home}>Return to portal</a></>
   else if(state.wrongPortal)content=<><h1>Switch accounts?</h1><p>You’re signed in as {roles[state.role]}. Sign out before changing portals.</p><a href={'/'+state.role+'/login'}>Return to your account</a><button onClick={()=>run('logout')}>Sign out</button></>
   else if(state.signedIn)content=<><h1>Account security</h1><p>{state.name} · {state.email}</p>
+    {citizen&&<a className="solid" href="/report">My reports</a>}
     <h3>Signed-in devices</h3>{state.devices.map(d=><div className="device" key={d.id}>
       <span>{roles[d.portal]} · {d.current?'This device':new Date(d.active).toLocaleString()}</span>
       <button onClick={()=>run(d.current?'logout':'end-session',{id:d.id})}>Sign out</button></div>)}

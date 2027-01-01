@@ -26,4 +26,9 @@ SELECT NOT EXISTS (SELECT FROM public.fmc_migration WHERE version=4) AS apply_fo
   \ir migrations/004_auth.sql
   INSERT INTO public.fmc_migration(version) VALUES(4);
 \endif
+SELECT NOT EXISTS (SELECT FROM public.fmc_migration WHERE version=5) AS apply_five \gset
+\if :apply_five
+  \ir migrations/005_reporting.sql
+  INSERT INTO public.fmc_migration(version) VALUES(5);
+\endif
 COMMIT;
