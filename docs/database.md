@@ -57,6 +57,6 @@ npm run typecheck
 npm run db:check
 ```
 
-The [migration entry point](../db/migrate.sql) expects an empty isolated target with PostGIS available and two provisioned NOLOGIN roles, `fmc_app` and `fmc_jobs`. It uses psql, a transaction lock and an applied-version ledger. Never change an applied migration after release. Add a numbered script and a guarded ledger entry. Do not run Drizzle schema push. The [container script](../db/check.sh) is the only supported entry point for now.
+The [migration entry point](../db/migrate.sql) expects an empty isolated target with PostGIS available and four provisioned NOLOGIN roles, `fmc_app`, `fmc_jobs`, `fmc_auth` and `fmc_intake`. It uses psql, a transaction lock and an applied-version ledger. Never change an applied migration after release. Add a numbered script and a guarded ledger entry. Do not run Drizzle schema push. The [container script](../db/check.sh) is the only supported entry point for now.
 
 The suite applies twice, rolls back the initial schema transaction on a separate database, runs access and race tests, dumps the fixture database, restores to another database and queries it again. A failed migration aborts before commit. For an already committed change, use a tested compensating migration or restore into an isolated replacement and verify before switching. Never drop a live schema. No deployment has occurred.
