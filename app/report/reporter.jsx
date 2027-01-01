@@ -87,7 +87,13 @@ function Wizard(){
   const draft=data.draft,files=draft?.files||[],photos=files.filter(x=>x.origin!=='voice')
   const voice=files.find(x=>x.origin==='voice')
   const unrelated=photos.some(p=>p.sample==='unrelated')
-  const paused=data.until&&new Date(data.until)>Date.now()
+  const [now,tick]=useState(Date.now)
+  useEffect(()=>{
+    if(!data.until)return
+    const id=setTimeout(()=>tick(Date.now()),Math.max(0,new Date(data.until)-Date.now()+20))
+    return ()=>clearTimeout(id)
+  },[data.until])
+  const paused=data.until&&new Date(data.until)>now
   const remaining=data.categories?.filter(c=>!popular.some(([v])=>v===c))||[]
   const update=result=>{current.current=result.draft;setData(result);setStatus('Saved privately')}
   function load(result){
@@ -157,6 +163,12 @@ function Wizard(){
     setValue('explanation','')
   })
   const remove=file=>act(async()=>{update(await post({...info(),action:'remove',file}));setValue('explanation','')})
+  const split=file=>act(async()=>{
+    const result=await post({...info(),action:'split',file})
+    update(result)
+    reset({...initial,...result.draft.fields})
+    setStatus('Photo moved to a new draft in My reports')
+  })
   const valid=[
     !f.category?'Choose an issue.':!f.description.trim()&&!voice?'Type a description or record a voice note.':'',
     photos.some(p=>p.state!=='clear')?'Remove any blocked or pending images first.':
@@ -165,8 +177,9 @@ function Wizard(){
   ]
   const move=n=>{go(n);requestAnimationFrame(()=>title.current?.focus())}
   function next(){
-    const error=step===3?valid.find(Boolean):valid[step]
-    if(error)return setIssue(error)
+    const incomplete=valid.findIndex(Boolean)
+    if(step===3&&incomplete>=0){move(incomplete);return setIssue(valid[incomplete])}
+    if(valid[step])return setIssue(valid[step])
     act(async()=>{
       if(step===3)update(await post({...info(),action:'submit'}))
       else move(step+1)
@@ -179,6 +192,8 @@ function Wizard(){
         file.state==='pending'?'Safety unavailable · Remove and retry with a test image.':
         file.sample==='unrelated'?'Cleared · Relevance uncertain':'Cleared · Rehearsal'}</small>
       {file.duplicate&&<small>Repeated image</small>}{file.quality&&<small>{file.quality}</small>}</div>
+    {!draft.receipt&&step===1&&file.state==='clear'&&photos.length>1&&
+      <button onClick={()=>split(file.id)}>Move to new draft</button>}
     {!draft.receipt&&<button aria-label={'Remove '+file.origin} onClick={()=>remove(file.id)}><Trash2/></button>}</div>
   const other=remaining.includes(f.category)
   return <div className="reporter">
@@ -225,6 +240,8 @@ function Wizard(){
         <label>Source of the next upload<select value={origin} onChange={e=>setOrigin(e.target.value)}>
           <option value="">Who took these photos?</option>
           <option value="firsthand">I took this at the site</option><option value="supporting">Downloaded, forwarded or unsure</option></select></label>
+        {photos.some(p=>p.sample==='drain')&&photos.some(p=>p.sample==='road')&&
+          <p>These examples show two different issues. Move one to a new draft to report them separately, or keep both here.</p>}
         {photos.map(attachment)}
         {unrelated&&<label>How does the flagged photo help?<textarea value={f.explanation} maxLength={500} onChange={e=>change({explanation:e.target.value})}/></label>}
         {paused?<p>New uploads paused until {stamp(data.until)}. Cleared evidence is still available.</p>:photos.length<3&&<>

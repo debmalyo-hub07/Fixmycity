@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import {token} from './core.js'
 import {setTimeout as sleep} from 'node:timers/promises'
 
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
+const browser=await chromium.launch({channel:'chrome',headless:true,
+  args:['--enable-unsafe-swiftshader','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
 const page=await browser.newPage()
 page.setDefaultTimeout(12000)
 const cdp=await page.context().newCDPSession(page)
@@ -68,6 +69,11 @@ try {
   await page.getByRole('button',{name:'My reports'}).waitFor()
   await click('Blocked drains')
   await page.locator('textarea').fill('Example water backup near the sample market')
+  await click('Add voice note')
+  await page.getByRole('button',{name:/Stop · [1-9]/}).first().click()
+  await page.locator('audio').waitFor()
+  await click('Remove voice')
+  await page.getByRole('button',{name:'Add voice note'}).waitFor()
   await click('Continue')
   await page.locator('select').selectOption('firsthand')
   await page.locator('.rsample').first().click()

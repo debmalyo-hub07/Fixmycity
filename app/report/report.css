@@ -36,7 +36,7 @@
 .rbox .rcat[aria-pressed=true],.rbox .rcat:hover,.rchip:hover,.rpick:hover,.rsample:hover{background:#edf8f1;border-color:#007866}
 .rcat svg+svg{margin-left:auto;width:17px}
 .rchip{padding:8px 14px;border-radius:22px}
-.rbox textarea,.rpanel textarea,.rbox input,.rbox select{font:16px/1.5 inherit;font-family:inherit;font-size:16px;line-height:1.5;padding:13px 16px;border:1px solid #c7d4cb;border-radius:12px;width:100%;background:white;color:#163b37;resize:vertical;min-width:0}
+.rbox textarea,.rpanel textarea,.rbox input,.rbox select{font-family:inherit;font-size:16px;line-height:1.5;padding:13px 16px;border:1px solid #c7d4cb;border-radius:12px;width:100%;background:white;color:#163b37;resize:vertical;min-width:0}
 .rbox textarea:focus,.rpanel textarea:focus,.rpick:focus-within{outline:2px solid teal}
 .rbox label,.rpanel label{margin:0;font-weight:600;gap:8px;font-size:15px}
 .rbar{border-top:1px solid #e2e6dd;padding-top:20px}

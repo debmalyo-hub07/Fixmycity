@@ -67,6 +67,16 @@ export function reporting(pool,directory){
           d.fields=fields.parse(body.fields)
           check(!d.fields.category||categories.includes(d.fields.category),'Choose an available category.')
           check(!d.fields.confirmed||d.fields.pin,'Confirm a valid location.')
+        }else if(action==='split'){
+          const file=d.files.find(f=>f.id===body.file&&f.state==='clear'&&f.origin!=='voice')
+          check(file&&d.files.filter(f=>f.origin!=='voice').length>1,'Choose one cleared photo from a group.')
+          check((await row(db,'SELECT count(*)::int AS n FROM civic.notebook')).n<40,'Local report limit reached.')
+          const next=randomUUID()
+          await db.query('INSERT INTO civic.notebook(id,owner_id) VALUES($1,civic.actor())',[next])
+          await db.query('UPDATE civic.notebook SET files=$2 WHERE id=$1',[next,JSON.stringify([file])])
+          d.files=d.files.filter(f=>f!==file)
+          d.fields.explanation=''
+          d.fields.confirmed=false
         }else if(action==='remove'){
           const file=d.files.find(f=>f.id===body.file)
           check(file,'Attachment unavailable.')
