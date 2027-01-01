@@ -6,4 +6,6 @@ The [reporting rehearsal](docs/reporting.md) uses simulated safety decisions and
 
 Report concerns privately to the repository owner. Use GitHub private vulnerability reporting if enabled. If no private channel is available, request one without disclosing details. Never put secrets, personal data or exploit details in public issues or logs. Include the affected commit, expected behavior and a minimal synthetic reproduction in the private report.
 
+Keep the [experimental vision API](docs/vision.md) on loopback. Use trusted model bundles only, never store credentials in a notebook and never grant safety clearance from a category prediction. Generated tests do not qualify a model for release. The only allowed browser model in this rehearsal is the generated CI fixture.
+
 If a secret is exposed, revoke it with its issuer immediately and notify the owner privately. Review tracked files and logs before the next push. A deleted file may still be present in history.

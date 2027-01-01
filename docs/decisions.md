@@ -35,3 +35,9 @@ See the [architecture and ER diagram](database.md) and [Phase 2 evidence](phase-
 - The owner approved the guided form with a photo-first entry, MapLibre and PMTiles, private files, optional voice recording and a PostgreSQL job queue. Keep all inputs and service decisions synthetic.
 - Reuse citizen sessions with a distinct intake database role. Require explicit photo source, a confirmed pin and a cleared firsthand sample per draft. Flagged files have no preview. Split drafts must independently qualify.
 - Use Sharp and a small numeric quality check in the rehearsal. Defer the Python image stack, learned classifiers and near-duplicate tuning to the model review. Retain zero external service cost. Consult the [handoff](phase-04.md) before requesting the next decision.
+
+## Phase 5 · 2027-01-02
+
+- The owner selected PyTorch transfer learning, an independent CPU service and browser feasibility. They will run Google Colab later. Keep the four notebooks local and in the repository, with clean outputs, synthetic defaults and Drive disabled.
+- Test MobileNetV3 Small and Large and EfficientNet-B0. Keep supervised learning separate from duplicate clustering and active labeling experiments. Reserve reinforcement learning for a separately reviewed future problem.
+- Keep unverified data, checkpoints and citizen contributions outside the repository. Use separate calibration groups. Model selection and testing do not automatically authorize release. See the [dataset audit and instructions](vision.md) and [remaining work](phase-05.md).

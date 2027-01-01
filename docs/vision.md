@@ -1,0 +1,71 @@
+# Run FixMyCity vision experiments
+
+The notebooks start in synthetic mode. No cloud account is needed for the repository checks. The owner chose to open Google Colab later. This guide does not grant permission to submit photos, train on contributions or publish weights.
+
+## Quick start for the owner
+
+In [Colab Free](https://colab.research.google.com/), use File → Upload notebook and choose the files from [ml/notebooks](../ml/notebooks) in order. Use free compute only. No API key, client secret, hosted endpoint or payment method is required. If the free quota ends, stop and resume later. [Colab FAQ](https://research.google.com/colaboratory/faq.html)
+
+1. [Source review](../ml/notebooks/01_source_review.ipynb) checks manifest hashes, group isolation, coverage and source metadata. Metadata refresh is optional and off by default.
+2. [Training](../ml/notebooks/02_train.ipynb) saves an epoch, then resumes. Repeat with each architecture in ARCH. Compare frozen features with tuning the final blocks at a lower rate. Do not overwrite an earlier experiment with different settings.
+3. [Comparison](../ml/notebooks/03_compare.ipynb) evaluates candidates on validation data and runs duplicate and equal-budget labeling experiments. Do not select a model with the test data.
+4. [Export](../ml/notebooks/04_export.ipynb) checks CPU parity and INT8 differences. For real data, name the reviewed candidate explicitly and keep final evaluation locked until model selection is complete.
+
+Each notebook fetches the same pinned public code revision in Colab. Local execution uses the current checkout. Run all cells in order. With FIXTURE true the generated 64×64 color patterns test software only. Start with this setting. Outputs are stored under private/phase5/synthetic. No pretrained weights are downloaded by the synthetic experiment.
+
+**Persistence matters.** Opening a different Colab notebook can create a new runtime. Either set USE_FREE_DRIVE to true in all four notebooks yourself after checking free space and reviewing the code, or transfer the private workspace manually between runtimes. Drive is off by default. When enabled, the path is MyDrive/FixMyCity/phase5. Never share that folder. Local files in an unmounted Colab runtime can disappear. Never use personal data or real complaints. Never share notebooks with outputs or mounted credentials.
+
+## Data audit before any real run
+
+The publisher pages below list CC BY 4.0. The following counts are from public file metadata, not decoded images. The checksums are publisher-provided. They have not been verified against downloaded archives. File downloads returned HTTP 403 in this workspace. Do not bypass publisher controls. Where supported, use the publisher's normal download interface for authorized files. Skip sources without appropriate access, provenance or training terms.
+
+| Publisher source | Metadata findings | Decision |
+| --- | --- | --- |
+| [Road surface v1](https://data.mendeley.com/datasets/tj2m7zz4rg/1) | One ZIP, 5,447,475,954 bytes. Publisher describes 4,242 smartphone photos and 13 videos in Nashik and Mumbai. | Review photos, city and sequence IDs first. Never split video frames at random. |
+| [Asphalt cracks v2](https://data.mendeley.com/datasets/xnzhj3x8v4/2) | 200 crack and 200 non-crack entries plus an archive. 399 distinct checksums among loose files. | Start with loose images after review. Exclude the redundant archive and repeated images. |
+| [Road anomaly v2](https://data.mendeley.com/datasets/fbhdy3bxgv/2) | One ZIP, 801,543,787 bytes. Publisher describes 600 images. | Candidate independent evaluation after overlap and provenance checks. |
+| [QR4Change v2](https://data.mendeley.com/datasets/zndzygc3p3/2) | 4,938 entries, 4,694 distinct checksums. 103 hashes shared across task folders. The garbage-positive folder has 713 entries versus 712 images described. | Quarantine. Mixed source types are not resolved by the directory names. Never assume a file is a Pune field photo from its label. |
+
+The difference of 244 entries in QR4Change does not establish that all repeated entries are mislabeled. The same photo may legitimately have a label in each task. Inspect file types and reconcile reviewed labels into a single row. Never count a repeated photo as independent evidence. Record attribution, source link, license notices and modifications. Check rights separately for training, sample display and model distribution. Review pretrained weight terms independently from framework licenses. [Attribution terms](https://creativecommons.org/licenses/by/4.0/)
+
+## Review sheet
+
+Keep FIXTURE false only for a deliberate, reviewed real run. Under public-reviewed create images/ with cleared source files. No archives, scripts, symlinks or unreviewed third-party media. The first run of notebook 01 creates review.csv. Pause before the audit cell. Keep the original copy. Use a text editor or spreadsheet with automatic formula execution disabled. The file paths are relative to the sheet. Preserve the bytes and SHA-256. Do not place data in Git.
+
+- Keep review pending until rights and privacy are checked. The public loader requires kind public, an original HTTPS source, creator, license CC BY 4.0, privacy and rights both cleared, and review approved. These are human declarations. Code cannot independently establish ownership. Exclude unresolved QR4Change origins, private contributions and withdrawn material.
+- Record capture context such as phone-day, phone-rain, vehicle or unknown separately from how a file was downloaded. Keep each incident, video sequence and all transformations in a single group. Assign split as train, validation, calibration or test. Aim for 70/10/5/15 by group, with flexibility for rare labels. A separate calibration portion prevents threshold selection on the final test. Never move groups to improve scores.
+- Use 1 for visible evidence, 0 for a verified absence and blank for unknown. A pothole does not imply additional surface deterioration. A crack can support Damaged roads. Garbage accumulation requires visible waste accumulation. A binary negative for one task says nothing about the others. Review source errors, corrupt files, unrelated scenes and geographic coverage.
+- Exact duplicates are rejected. Inspect similar pairs before splitting. Regroup related scenes. Only mark similarity distinct on both rows when review proves the scenes are independent. The hash check can miss crops or find false matches.
+
+## Training and evaluation
+
+Review the model weight terms before changing WEIGHTS_REVIEWED. Start at 224 pixels, batch 16, up to 30 epochs with patience 5. Compare 320 only when resources permit. Record software versions, input size, groups, seeds and every experiment. Training uses AdamW, cosine decay, head rate 0.001 and optional late blocks at 0.0001. FP32 is the reproducible starting point. The masked loss averages over known pairs. Compare positive weights from training examples only. Restart from last.pt. Export from best.pt. Never load untrusted checkpoints. A changed manifest or runtime version requires a separate run or a compatible environment.
+
+Compare per-class precision, recall, F1, average precision, Brier scores, review rate, counts and missing annotations. Candidate targets are 0.90 precision, 0.85 recall and 0.90 macro F1. These are review targets, never automatic approval. Report uncertainty and held-out source coverage. A withheld suggestion is a request for review. The model cannot reject a report, establish authenticity, detect all safety issues or prove a streetlight is broken. The initial model covers only three possible labels. No label has release approval. Lack of representative phone data or geographic coverage blocks local accuracy claims.
+
+The duplicate comparison uses difference hashes and DBSCAN on embeddings. Pair counts measure agreement with scene groups. The uncertainty experiment uses fixed color histograms and logistic regression on training groups only, with an equal random baseline. It is a proxy for review prioritization. Neither experiment merges complaints or changes user permissions. Reinforcement learning and private retraining are excluded.
+
+## Local verification and service
+
+On Linux with Python 3.12 use the CPU environment below. Keep node dependencies installed via npm ci --ignore-scripts. The CI Chrome tests use only ephemeral artifacts. No live API tokens are needed.
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r ml/requirements.txt
+python -m unittest ml.test_api -v
+python -m ml.verify_notebooks
+python -m ml.check start private/smoke
+python -m ml.check resume private/smoke
+node ml/shadow.mjs
+node ml/browser.mjs
+```
+
+Use a fresh private run directory to repeat the restart test. A clean environment is important. The two Python invocations simulate a restart. The browser test compares all three logits on a zero input with the PyTorch reference. The adapter test starts a temporary authenticated loopback API and submits only generated, cleared examples. Blocked and pending samples never reach the service.
+
+The optional Docker build uses the project root and ml/Dockerfile. Keep the build context filter in ml/Dockerfile.dockerignore. The standalone service needs ml/runtime.txt only. For local manual testing set FMC_MODEL_DIR to a trusted directory containing baseline.onnx and bundle.json and FMC_ML_TOKEN to a locally generated random secret of at least 32 characters. Never post either in chat or Git. Use python -m uvicorn ml.service:create_app --factory --host 127.0.0.1 --port 8123 --no-access-log. No manual configuration is needed for the automated checks.
+
+GET /health exposes liveness only. Other endpoints require a Bearer token. GET /ready, /v1/models and /v1/categories report status. POST /v1/quality and /v1/classify accept one multipart image field. /v1/classify-batch accepts up to three image fields. /v1/screen always returns 503 until a separate safety release is approved. Never route a raw upload into category inference before safety clearance. File digests check consistency, not the trustworthiness of an artifact. Trust only owner-reviewed bundles. Do not bind the service publicly.
+
+The Phase 4 job path is still a simulation. No approved bundle exists to replace it. The adapter is exercised separately. Browser delivery of private weights is prohibited. No hosting, model distribution, storage subscriptions or paid quotas were configured.

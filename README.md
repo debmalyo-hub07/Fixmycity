@@ -2,17 +2,19 @@
 
 An independent civic reporting project inspired by SIH 25031. The intended service lets residents document local issues and follow inspection, repairs and review. No municipality receives reports from this repository.
 
-**Phase 4** adds [private reporting](docs/reporting.md) to the [local account portals](docs/authentication.md). Try a fictional complaint from first photo to tracking ID. The rehearsal uses Better Auth and PostgreSQL with fictional accounts and a local mailbox. Public intake and live inference remain disabled. See the [current handoff](docs/phase-04.md).
+**Phase 5** prepares [owner-run vision notebooks](docs/vision.md) and an independent CPU inference rehearsal. Only generated patterns have been exercised. There is no approved trained civic model. See the [current handoff](docs/phase-05.md).
+
+**Phase 4** adds [private reporting](docs/reporting.md) to the [local account portals](docs/authentication.md). Try a fictional complaint from first photo to tracking ID. The rehearsal uses Better Auth and PostgreSQL with fictional accounts and a local mailbox. Public intake and live inference remain disabled.
 
 ## Run locally
 
-Use Git and Node.js 24 with npm. Until [PR #5](https://github.com/debmalyo-hub07/Fixmycity/pull/5) merges, select its branch after cloning.
+Use Git and Node.js 24 with npm. Until [PR #6](https://github.com/debmalyo-hub07/Fixmycity/pull/6) merges, select its branch after cloning.
 
 ```sh
 git clone https://github.com/debmalyo-hub07/Fixmycity.git
 cd Fixmycity
-# Only before PR #5 merges
-git switch phase-4/reporting
+# Only before PR #6 merges
+git switch phase-5/vision
 npm ci --ignore-scripts
 npm run build
 npm run typecheck
@@ -28,7 +30,7 @@ The tests exercise owner scope, attachment limits, safety and category failures,
 
 ## Project guide
 
-- [Database architecture](docs/database.md) · [Phase 1](docs/phase-01.md) · [Phase 2](docs/phase-02.md) · [Phase 3](docs/phase-04.md) · [Phase 4](docs/phase-04.md)
+- [Database architecture](docs/database.md) · [Phase 1](docs/phase-01.md) · [Phase 2](docs/phase-02.md) · [Phase 3](docs/phase-04.md) · [Phase 4](docs/phase-04.md) · [Phase 5](docs/phase-05.md)
 - [Agent instructions](AGENTS.md) · [Decision record](docs/decisions.md) · [Security](SECURITY.md)
 
 ## Use and rights

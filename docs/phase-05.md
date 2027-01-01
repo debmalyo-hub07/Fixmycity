@@ -1,0 +1,22 @@
+# Phase 5 handoff · 2027-01-02
+
+**In progress.** The owner chose the hybrid approach, then requested local notebooks for a later owner-run Colab session. [Draft PR #6](https://github.com/debmalyo-hub07/Fixmycity/pull/6) uses phase-5/vision. [Implementation 72bb637](https://github.com/debmalyo-hub07/Fixmycity/actions/runs/53192798567) passed all four CI jobs. Read the [vision guide](vision.md), [decisions](decisions.md) and [reporting limits](reporting.md).
+
+## Verification
+
+- A project-only Python 3.13 environment on Windows passed the two service and eligibility tests plus notebook validation. Windows Application Control blocked PyTorch's native library. Leave that policy in place. The Linux CPU job exercises the training path.
+- On Node 24, npm ci --ignore-scripts, npm run build, npm run typecheck, npm test and npm run bench passed. Linux CI added npm run db:check with temporary PostGIS and Chrome. Existing web checks use synthetic data.
+- Linux Python 3.12 ran the commands in the [guide](vision.md#local-verification-and-service) and executed the four notebook bodies with synthetic defaults. The wiring test uses 48 generated patterns, random initial weights, 64-pixel inputs and two epochs per candidate. It checks masked gradients, arithmetic, checkpoint restart in a separate process, three architectures, evaluation, ONNX CPU export and disabled suggestions.
+- Node checked the temporary authenticated API with generated Phase 4 examples. Chrome ran the WebAssembly runtime locally without a CDN. No citizen media or secrets were used. The [initial export exercise](https://github.com/debmalyo-hub07/Fixmycity/actions/runs/53192218061) measured 6,076,484 bytes for FP32 and 1,691,031 for INT8. INT8 had higher median warm latency on that CPU. This small fixture is unsuitable for release performance estimates.
+
+## Outstanding evidence
+
+Only publisher metadata could be audited. File downloads were refused with HTTP 403. No real source image or pretrained weight has been used. Verify licenses and source provenance, label quality, private information removal, group isolation, independent geography and capture conditions. The owner will run the notebooks later. Colab and Drive were never accessed. No inference service has been deployed. The Docker recipe is untested. The independent HTTP service and the browser runtime were exercised on Linux CI.
+
+No content safety candidate has been approved. NSFWJS and NudeNet would require separate checks of weight provenance, applicable terms, class coverage, civic false positives, CPU limits and lawful evaluation material. The safety endpoint remains unavailable. Collect no sensitive evaluation media from citizens. Keep all three civic labels disabled and use manual categories only after safety clearance. No automatic learning or publication.
+
+## Rollback and next owner decision
+
+Stop the local API and leave the adapter disconnected. Use the previous trusted artifacts for isolated testing only. Close this unmerged draft or revert its eventual merge in a separate PR and restore the prior lockfile. No SQL migration or live service was changed.
+
+Continue Phase 5 after an authorized dataset source and owner-run results are available. Review the held-out metrics and deployment constraints before enabling any model. Phase 6 requires a separate presentation of free alternatives, tests, rollback and explicit authorization.
