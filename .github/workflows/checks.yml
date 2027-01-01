@@ -23,6 +23,12 @@ jobs:
       - run: python -m unittest ml.test_api -v
       - run: python -m ml.check start private/smoke
       - run: python -m ml.check resume private/smoke
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: node ml/shadow.mjs
+      - run: node ml/browser.mjs
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 8

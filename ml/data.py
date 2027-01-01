@@ -66,6 +66,8 @@ def read(sheet, fixture=False, require_all=True):
                 raise ValueError(f"Missing provenance at row {i}")
             if not fixture and (not r["source"].startswith("https://") or r["license"] != "CC BY 4.0"):
                 raise ValueError(f"Unreviewed source or terms at row {i}")
+            if not fixture and "zndzygc3p3" in r["source"].lower():
+                raise ValueError(f"Mixed QR4Change origin at row {i}. Require an independently verified original source.")
             if r["sha256"] != digest(path) or r["sha256"] in hashes:
                 raise ValueError(f"Duplicate or changed image at row {i}")
             hashes.add(r["sha256"])

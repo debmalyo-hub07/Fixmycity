@@ -37,6 +37,10 @@ else:
     experiments(root/ARCH[0],sheet)
     evaluate(root/ARCH[0],sheet,final=True)
     print("Synthetic export only",export(root/ARCH[0],sheet))
+    import json
+    with torch.no_grad():
+        zero = a(torch.zeros(1,3,64,64))[0].tolist()
+    (root/ARCH[0]/"zero.json").write_text(json.dumps(zero))
     with client(root/ARCH[0]) as api:
         file = ("image",("test.png",(root/"0.png").read_bytes(),"image/png"))
         for n in (1,3):
