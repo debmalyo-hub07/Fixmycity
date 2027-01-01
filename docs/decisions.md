@@ -29,3 +29,9 @@ See the [architecture and ER diagram](database.md) and [Phase 2 evidence](phase-
 - Require verified passkeys for admins and OICs. Enroll two credentials for the original administrator. Workers use TOTP. Citizens may enroll a passkey. Require a new passkey assertion for each administrator invitation decision.
 - Use a split layout with a custom dusk skyline, warm ivory form and deep teal controls. Keep motion work in Phase 13.
 - Keep the four owner planning documents local and ignored. Publish implementation evidence, setup and security limits here. See the [Phase 3 handoff](phase-03.md).
+
+## Phase 4 · 2027-01-01
+
+- The owner approved the guided form with a photo-first entry, MapLibre and PMTiles, private files, optional voice recording and a PostgreSQL job queue. Keep all inputs and service decisions synthetic.
+- Reuse citizen sessions with a distinct intake database role. Require explicit photo source, a confirmed pin and a cleared firsthand sample per draft. Flagged files have no preview. Split drafts must independently qualify.
+- Use Sharp and a small numeric quality check in the rehearsal. Defer the Python image stack, learned classifiers and near-duplicate tuning to the model review. Retain zero external service cost. Consult the [handoff](phase-04.md) before requesting the next decision.
