@@ -20,7 +20,11 @@ export default function Location({fields,change}){
     let disposed=false
     Promise.all([import('maplibre-gl'),import('pmtiles')]).then(([gl,{Protocol}])=>{
       if(disposed)return
-      if(!registered){gl.addProtocol('pmtiles',new Protocol().tile);registered=true}
+      if(!registered){
+        gl.setWorkerUrl(location.origin+'/api/map-worker')
+        gl.addProtocol('pmtiles',new Protocol().tile)
+        registered=true
+      }
       const layer=(name,type,color,width)=>({id:name,type,source:'local','source-layer':'district',
         filter:['==',['get','kind'],name],paint:type==='fill'?{'fill-color':color}:{'line-color':color,'line-width':width}})
       const m=map.current=new gl.Map({container:holder.current,center:fields.pin||places['Market square'],zoom:15.6,
@@ -33,6 +37,9 @@ export default function Location({fields,change}){
       if(fields.pin)pin.setLngLat(fields.pin).addTo(m)
       pin.on('dragend',()=>callback.current(pin.getLngLat().toArray(),false))
       m.on('click',e=>callback.current(e.lngLat.toArray(),false))
+      m.on('idle',()=>{
+        if(m.queryRenderedFeatures({layers:['block']}).length)holder.current.dataset.rendered='yes'
+      })
       m.on('error',()=>setHint('Map unavailable. Pick a landmark or enter coordinates.'))
     }).catch(()=>setHint('Use the landmark list or coordinates on this device.'))
     return ()=>{disposed=true;map.current?.remove();map.current=null;marker.current=null}

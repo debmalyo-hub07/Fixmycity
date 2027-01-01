@@ -85,6 +85,8 @@ export function reporting(pool,directory){
           for(const part of parts){
             const {bytes,...file}=audio?voice(part):await inspect(part,origin)
             if(bytes){
+              const incoming=added.reduce((total,f)=>total+f.size,bytes.length)
+              check((await row(db,'SELECT civic.within_budget($1) AS ok',[incoming])).ok,'Storage full. Try again later.')
               const info=await store.write(bytes)
               added.push(info)
               Object.assign(file,info)

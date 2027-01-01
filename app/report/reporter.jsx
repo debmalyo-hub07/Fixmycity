@@ -77,7 +77,7 @@ export default function Reporter(){
   return <QueryClientProvider client={client}><Wizard/></QueryClientProvider>
 }
 function Wizard(){
-  const [data,setData]=useState({}),[step,go]=useState(0),[origin,setOrigin]=useState('firsthand')
+  const [data,setData]=useState({}),[step,go]=useState(0),[origin,setOrigin]=useState('')
   const [issue,setIssue]=useState(''),[busy,lock]=useState(false),[progress,setProgress]=useState(null)
   const [status,setStatus]=useState('Connecting…'),[extra,expand]=useState(false)
   const [ready,setReady]=useState(false)
@@ -92,7 +92,7 @@ function Wizard(){
   const update=result=>{current.current=result.draft;setData(result);setStatus('Saved privately')}
   function load(result){
     update(result);dirty.current=false;reset({...initial,...result.draft?.fields})
-    setOrigin('firsthand');expand(false);go(0)
+    setOrigin('');expand(false);go(0)
   }
   function enqueue(task,block=true){
     if(block)lock(true)
@@ -110,6 +110,17 @@ function Wizard(){
     }).catch(e=>{if(!stale){setIssue(e.message);setStatus('Preview')}})
     return ()=>{stale=true;clearTimeout(timer.current)}
   },[])
+  useEffect(()=>{
+    if(!draft?.receipt||draft.evaluated)return
+    const id=draft.id
+    const timer=setInterval(async()=>{
+      try{
+        const result=await post({action:'get',id})
+        if(current.current?.id===id&&result.draft.evaluated)update(result)
+      }catch{clearInterval(timer);setIssue('Reopen this receipt to check its status.')}
+    },2500)
+    return ()=>clearInterval(timer)
+  },[draft?.receipt,draft?.evaluated])
   useEffect(()=>{
     const warn=e=>{if(dirty.current||busy){e.preventDefault();e.returnValue=''}}
     window.addEventListener('beforeunload',warn)
@@ -138,9 +149,11 @@ function Wizard(){
   }
   const upload=(items,source=origin)=>act(async()=>{
     if(!items.length)return
+    if(!source)throw Error('Tell us who took these photos before adding them.')
     if(!current.current)await save()
     setProgress(0)
     update(await send({...info(),origin:source},items,setProgress))
+    if(source!=='voice')setOrigin('')
     setValue('explanation','')
   })
   const remove=file=>act(async()=>{update(await post({...info(),action:'remove',file}));setValue('explanation','')})
@@ -191,6 +204,7 @@ function Wizard(){
       {draft?.receipt?<><p>Private tracking ID</p><strong className="rid">{draft.receipt}</strong>
         <button onClick={()=>navigator.clipboard.writeText(draft.receipt).then(()=>setStatus('Copied')).catch(()=>setIssue('Select the ID to copy it.'))}>Copy tracking ID</button>
         <p>{f.category} · Simulation opened{f.staff?' · Separate test staff review requested':''}</p>
+        <p aria-live="polite">{draft.evaluated?'Simulated result · '+(draft.suggestion||'Needs review'):'Category check pending · Your report is saved.'}</p>
         <p>{f.description}</p>{files.map(attachment)}
         <button className="solid" onClick={()=>load({...data,draft:null})}>Start another report</button></>:
       <motion.div key={step} initial={{opacity:0.7,y:4}} animate={{opacity:1,y:0}} className="rstack">
@@ -209,6 +223,7 @@ function Wizard(){
       {step===1&&<>
         <p>One to three images, including one you took at the site. JPEG, PNG or WebP up to 10 MB each.</p>
         <label>Source of the next upload<select value={origin} onChange={e=>setOrigin(e.target.value)}>
+          <option value="">Who took these photos?</option>
           <option value="firsthand">I took this at the site</option><option value="supporting">Downloaded, forwarded or unsure</option></select></label>
         {photos.map(attachment)}
         {unrelated&&<label>How does the flagged photo help?<textarea value={f.explanation} maxLength={500} onChange={e=>change({explanation:e.target.value})}/></label>}

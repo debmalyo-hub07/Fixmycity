@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {token} from './core.js'
 import {setTimeout as sleep} from 'node:timers/promises'
 
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
 const page=await browser.newPage()
 page.setDefaultTimeout(12000)
 const cdp=await page.context().newCDPSession(page)
@@ -69,15 +69,18 @@ try {
   await click('Blocked drains')
   await page.locator('textarea').fill('Example water backup near the sample market')
   await click('Continue')
+  await page.locator('select').selectOption('firsthand')
   await page.locator('.rsample').first().click()
   await page.getByText('Cleared · Rehearsal',{exact:true}).waitFor()
   await click('Continue')
+  await page.locator('.rmap[data-rendered="yes"]').waitFor()
   await click('Market square')
   await click('Confirm this location')
   await click('Continue')
   await page.getByRole('checkbox').check()
   await click('Register test report')
   await page.getByText('Report registered',{exact:true}).waitFor()
+  await page.getByText('Simulated result · Blocked drains',{exact:true}).waitFor()
   await visit('citizen/login')
   await click('Sign out')
   await page.getByText('Welcome back',{exact:true}).waitFor()
