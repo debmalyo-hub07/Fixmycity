@@ -8,7 +8,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from PIL import Image
-from .audit_archive import audit, candidates, verify
+from .audit_archive import audit, candidates, verify, working_copy
 from .data import read, SimilarityIndex
 from .review_index import make
 
@@ -81,5 +81,19 @@ class ImportChecks(unittest.TestCase):
             self.assertIn('href="review-1.html#r2"',page)
             self.assertNotIn("https:",page)
             self.assertNotIn("<script",page)
+            with self.assertRaisesRegex(ValueError,"conflicting"):
+                working_copy(review.parent)
+            rows[1]["source_class"]=rows[0]["source_class"]
+            with review.open("w",newline="") as f:
+                writer=csv.DictWriter(f,fieldnames=rows[0].keys())
+                writer.writeheader()
+                writer.writerows(rows)
+            self.assertEqual(working_copy(review.parent),1)
+            with (review.parent/"working.csv").open() as f:
+                kept=next(csv.DictReader(f))
+            self.assertEqual(kept["publisher_partition"],"test")
+            self.assertEqual(kept["review"],"pending")
+            with self.assertRaises(FileExistsError):
+                working_copy(review.parent)
             with self.assertRaises(ValueError):
                 read(review,require_all=False)

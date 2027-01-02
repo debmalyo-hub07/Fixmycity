@@ -108,8 +108,37 @@ def audit(root, code):
     return summary
 
 
+def working_copy(folder):
+    """Leave the inspection CSV intact. Remove repeats from the working sheet only."""
+    with (folder/"review.csv").open(encoding="utf8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    priority = {"test":3,"testing":3,"valid":2,"validation":2,"val":2}
+    selected = {}
+    for line,r in enumerate(rows,2):
+        if r["review"]!="pending":
+            raise ValueError("Start only from the original pending sheet")
+        key = r["sha256"]
+        rank = priority.get(r["publisher_partition"],1)
+        if key in selected:
+            old_rank, old = selected[key]
+            if old["source_class"]!=r["source_class"]:
+                raise ValueError("Resolve conflicting source classes before making a copy")
+            if old_rank>=rank:
+                continue
+        r["original_row"] = line
+        selected[key] = rank,r
+    with (folder/"working.csv").open("x",encoding="utf8",newline="") as f:
+        writer = csv.DictWriter(f,fieldnames=[*rows[0].keys()])
+        writer.writeheader()
+        writer.writerows(sorted((v[1] for v in selected.values()),key=lambda r:r["original_row"]))
+    return len(selected)
+
+
 if __name__=="__main__":
     import argparse
     args = argparse.ArgumentParser()
     args.add_argument("record",choices=RECORDS)
-    print(audit(Path("private/phase5/quarantine"),args.parse_args().record))
+    root = Path("private/phase5/quarantine")
+    code = args.parse_args().record
+    print(audit(root,code))
+    print(working_copy(root/(code+"-review")), "unique pending entries")

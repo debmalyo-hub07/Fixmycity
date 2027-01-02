@@ -28,6 +28,23 @@ The publisher pages below list CC BY 4.0. The following counts are from public f
 
 The difference of 244 entries in QR4Change does not establish that all repeated entries are mislabeled. The same photo may legitimately have a label in each task. Inspect file types and reconcile reviewed labels into a single row. Never count a repeated photo as independent evidence. Record attribution, source link, license notices and modifications. Check rights separately for training, sample display and model distribution. Review pretrained weight terms independently from framework licenses. [Attribution terms](https://creativecommons.org/licenses/by/4.0/)
 
+## Offline archive review
+
+The separate [Major South African highway binary crack dataset](https://zenodo.org/records/7795975) by Hermann Tapamo, Anna Bosman, James Maina and Emile Horak is listed as CC BY 4.0. Preserve credit, [license](https://creativecommons.org/licenses/by/4.0/) and modification history. It can inform crack research. It establishes neither pothole labels nor performance on citizen phone photos in West Bengal. The [RoadDefects-ISeg record](https://zenodo.org/records/17194814) also mentions research and academic use only. Exclude it pending clarification of transferable rights.
+
+For an independent copy, use the publisher's data.zip for record 7795975. Place it at `private/phase5/quarantine/7795975.zip`. The verified copy has SHA-256 `e965756fc7ee78fb3d8b83899240b942e670474da3aae3f04b14856b025b267e`. Run the following once from the project root in the Python environment. Skip these steps on the owner's original workspace, where review materials exist.
+
+```sh
+python -m ml.audit_archive 7795975
+python -m ml.review_index
+```
+
+The private 7795975-review directory contains the original inventory (review.csv), a deduplicated working.csv, a summary and 234 local HTML pages starting at review-1.html. Keep them offline. The sheet uses original row numbers for comparisons. Edit a separate copy of working.csv. The importer rejects repeated archive runs to preserve human decisions. Publisher partitions and classes are recorded separately from approved labels. Keep the test set sealed for evaluation. Never tune against its contents.
+
+The local audit decoded 14,000 JPEG entries at 200 × 200. Seven repeated byte sequences were removed from the working sheet. One repeated image spanned train and test and two spanned train and validation. Keeping the held-out occurrences left 11,193 training candidates, 1,400 validation and 1,400 test. The difference-hash index flagged 29,228 cross-partition pairs within four bits. These are similarity candidates, not confirmed duplicates. Inspect candidate groups before splitting, especially low-texture tiles. Without reliable scene identifiers, hold out the source or mark the grouping evidence insufficient. Do not treat independent crops as independent incidents.
+
+No row is approved. Confirm rights, privacy, scene groups and visible labels before moving only eligible files and their edited rows into public-reviewed. Use the exact file paths relative to the new sheet. Reserve calibration groups from training only. Do not automatically infer an undamaged road or absence of other issues from a negative crack label. Check the notebook's current code revision before an owner-run training session.
+
 ## Review sheet
 
 Keep FIXTURE false only for a deliberate, reviewed real run. Under public-reviewed create images/ with cleared source files. No archives, scripts, symlinks or unreviewed third-party media. The first run of notebook 01 creates review.csv. Pause before the audit cell. Keep the original copy. Use a text editor or spreadsheet with automatic formula execution disabled. The file paths are relative to the sheet. Preserve the bytes and SHA-256. Do not place data in Git.
