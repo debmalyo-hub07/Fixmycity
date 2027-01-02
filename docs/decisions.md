@@ -48,3 +48,5 @@ See the [architecture and ER diagram](database.md) and [Phase 2 evidence](phase-
 - 2027-01-02. Compare independent Commons batches before assigning splits. Use credit groups only as review hints and keep coordinates out of comparison reports. Exclude multi-frame originals even when declared JPEG.
 
 - 2027-01-02. Prioritize Brazilian pothole and pLitterStreet pile annotations for offline review. Count frames separately from boxes. Hold RDD2022 media until licensing is reconciled. Keep all images private and compare recording groups before evaluation.
+
+- 2027-01-02. Two DataCite records agree on CC BY 4.0. Limit RDD2022 intake to the Indian member in quarantine pending final rights and privacy checks. Keep comparison annotations blind and record independent reviewer disagreements. Separate snapshot counts from final admissions.

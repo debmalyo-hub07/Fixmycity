@@ -25,6 +25,12 @@ On phase-5/vision, tested 100cb78 with the Node 24 commands above, `python -m un
 
 Tested phase-5/vision at 1a82bea. The Node 24 commands above passed locally. Run `python -m unittest ml.test_api ml.test_archive ml.test_commons ml.test_source_audit` (13 synthetic tests), `python -m ml.verify_notebooks` (four notebooks) and [the offline publisher audit](vision.md#international-source-audit). No new dependencies. Six training samples passed technical checks and the loader rejected the pending inventory. No complete international image archive has been verified. To roll back, revert the audit commit and set aside the new private folder. Leave existing inventories intact.
 
+## Targeted training intake, 2027-01-02
+
+On phase-5/vision, tested 5a410b6 with the Node 24 commands above, `python -m unittest ml.test_api ml.test_archive ml.test_commons ml.test_source_audit ml.test_training_review` (18 passed) and `python -m ml.verify_notebooks` (four passed). No new packages. See [private review commands](vision.md#independent-photo-review).
+
+The local India snapshot contains 1,578 unapproved frames. Zenodo snapshot 2 captured 332 completed frames including all 96 controls. It flagged 140 possible sequence overlaps, 41 GPS tags and three repeated files. The matched packet has 182 distinct frames. Rechecked SHA-256 and confirmed pending source sheets cannot be loaded for training. Remaining transfers are separate from this snapshot. Keep human decisions in the existing review folder. For rollback pause the private transfer, preserve existing decisions and revert the tooling commit. No model, database or account changed.
+
 ## Outstanding evidence
 
 Mendeley acquisition remains at metadata level after HTTP 403 responses. See the [Zenodo archive review](vision.md#offline-archive-review) for the separate road candidate. No source image has been approved for training and no pretrained weight has been used. Verify licenses and source provenance, label quality, private information removal, group isolation, independent geography and capture conditions. The owner will run the notebooks later. Colab and Drive were never accessed. No inference service has been deployed. The Docker recipe is untested. The independent HTTP service and the browser runtime were exercised on Linux CI.

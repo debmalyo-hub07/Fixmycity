@@ -57,9 +57,43 @@ Place the following original files in the ignored private/phase5/large directory
 
 Run `python -m ml.source_audit` locally. The audit checks sizes and publisher MD5 transfer checksums, reads named annotation members without extracting archives, and prints counts. Reject incomplete or changed inputs. The tool neither downloads data nor approves rows.
 
-The private large-review directory contains three small training samples per annotated source. Selection favored smaller files from separate recordings or filename groups, so these samples cannot estimate accuracy. Supported ZIP range reads matched all 376 and 573 positive training names to archive entries. Only six examples were decoded and checked against member CRCs, with SHA-256 recorded locally. Whole image archives remain unverified. One sample has a GPS tag. Keep all six offline, pending source, rights, privacy, scene and label review.
+The private large-review directory contains three small training samples per annotated source. Selection favored smaller files from separate recordings or filename groups, so these samples cannot estimate accuracy. Supported ZIP range reads matched all 376 and 573 positive training names to archive entries. In this first probe only six examples were decoded and checked against member CRCs, with SHA-256 recorded locally. Whole image archives remain unverified. One sample has a GPS tag. Keep all six offline, pending source, rights, privacy, scene and label review.
 
 [Dhaka Street Cleanliness](https://data.mendeley.com/datasets/23j6fftdyz/1) is a regional lead only. Its inventory returned HTTP 403 and cleanliness grades require relabeling. Exclude [Bangladesh dumping](https://data.mendeley.com/datasets/rkh7nz2rcp/1) under the CC BY 4.0 policy because of its noncommercial restriction. Its stated class counts also sum to 814 against 804 reported originals. [PavSurface](https://zenodo.org/records/20581123) timed out during transfer. Exclude the partial file.
+
+## Independent photo review
+
+Keep source archives, manifests, galleries, votes and attribution files local under private/phase5. Use generated records for CI. All source and comparison labels are suggestions. Neither a matched count nor reviewer agreement authorizes training, distribution or a public claim.
+
+### India
+
+Both the [concept DOI](https://api.datacite.org/dois/10.6084/m9.figshare.21431547) and [version DOI](https://api.datacite.org/dois/10.6084/m9.figshare.21431547.v1) explicitly identify CC BY 4.0. The Figshare version API returns a null field. Keep both rights records with the original attribution. The [authors](https://doi.org/10.1002/gdj3.260) describe different capture methods across countries. Limit this review to Indian vehicle-mounted smartphone data. No permission for other subsets is inferred.
+
+The local India.zip was read as the stored 526,709,145-byte member of Figshare file 38030910. Its ZIP CRC matched f186f6f8. The offline importer pins the SHA-256 of this locally verified member. The complete parent archive was not downloaded. Use the original nested ZIP bytes without recompression.
+
+All 7,706 training image names paired with XML. D40 appeared in 1,530 frames across 3,187 boxes. The private gallery also includes 48 hash-selected controls with no annotated objects. There were 266 difference-hash pairs within four bits, zero repeated file hashes and zero GPS tags in these 1,578 selected frames. Check adjacent scenes and visible identities manually. Unknown groups stay unassigned. The importer never opens the 1,959 test images.
+
+### Brazil and pLitterStreet
+
+The transfer plan targets 376 Brazilian pothole frames, 573 pile frames, 32 road controls and 64 waste controls. All 48 initial waste controls shared a filename prefix with a held-out partition. A supplemental 16 came from 16 other groups with no detected overlap. Controls include patches, roads with no target annotations, bins, scattered litter and scenes with no boxes. All require human interpretation. Some nominally different Brazilian frames share identical bytes. Deduplicate before splitting.
+
+Input files under private/phase5/large include the version metadata JSON named by record ID, the files in the source audit above, india/India.zip and batch/plan.json with optional extra.json. Each local plan entry maps a record, numeric key, uid (record-key), archive member, hint, size and CRC to batch/uid.jpg. Only publisher training members are selected. Range reads require exact byte intervals and per-member checksums. Complete Zenodo image archives have not been verified. The offline tool checks the manifest against the pinned COCO annotations, rechecks sizes and CRCs, then records SHA-256. Keep journal files and partial downloads outside any training tree.
+
+### Operator steps
+
+Use a fresh numeric snapshot ID for each inventory. A partial snapshot covers only fully downloaded images. Do not combine successive snapshots or the earlier six-file probe because the same source rows recur. Preserve decisions by matching both source ID and digest, never row order across snapshots.
+
+```sh
+python -m ml.training_review india 1
+python -m ml.training_review zenodo 2
+python -m ml.blind_review 1 2
+```
+
+The owner's copies already exist. Under private/phase5/quarantine, start in blind-1-2/review-1.html. Two independent reviewers should work locally in first.csv and second.csv without inspecting source hints. Enter 1 for visible, 0 for confidently absent and blank for uncertain for each of the three labels and visible_personal_data. Do not infer a label from another task. The packet contains original files and may include private details. Never share it externally.
+
+The sampler matches positive hints to an equal number of comparison hints within each source. It skips known held-out prefix warnings, repeated hashes and repeated known groups. Unresolved groups require inspection. The packet is intentionally balanced, so it cannot measure prevalence or serve as a benchmark.
+
+After both reviews, run `python -m ml.blind_review 1 2 --compare`. Inspect flags.csv for unknowns, disagreements and privacy concerns. Archive earlier flags before another comparison. A separate rights, scene, metadata and anonymization review is still required. Keep originals immutable. Use sanitized, rehashed derivatives only after clearance. Never use these raw sheets as notebook inputs.
 
 ## Offline archive review
 
@@ -135,7 +169,7 @@ python -m venv .venv
 . .venv/bin/activate
 python -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r ml/requirements.txt
-python -m unittest ml.test_api ml.test_archive ml.test_commons ml.test_source_audit -v
+python -m unittest ml.test_api ml.test_archive ml.test_commons ml.test_source_audit ml.test_training_review -v
 python -m ml.verify_notebooks
 python -m ml.check start private/smoke
 python -m ml.check resume private/smoke
