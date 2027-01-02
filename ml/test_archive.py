@@ -14,6 +14,21 @@ from .review_index import make
 
 
 class ImportChecks(unittest.TestCase):
+    def test_single_jpeg_and_animated_png(self):
+        frames = [Image.new("RGB",(64,64),c) for c in ("red","green")]
+        photo, animation = BytesIO(), BytesIO()
+        frames[0].save(photo, "JPEG")
+        frames[0].save(animation,"PNG",save_all=True,append_images=frames[1:])
+        buf = BytesIO()
+        with ZipFile(buf,"w") as z:
+            z.writestr("photo.jpg",photo.getvalue())
+            z.writestr("animation.png",animation.getvalue())
+        with ZipFile(buf) as z:
+            images = candidates(z)
+            self.assertEqual(next(images)[2].size,(64,64))
+            with self.assertRaises(ValueError):
+                next(images)
+
     def test_index_matches_exhaustive_search(self):
         import random
         rng = random.Random(23)

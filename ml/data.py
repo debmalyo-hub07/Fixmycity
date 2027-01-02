@@ -26,7 +26,9 @@ def digest(path):
 
 def picture(path):
     with Image.open(path) as im:
-        if im.format not in ("JPEG", "PNG", "WEBP") or im.width*im.height > 24000000 or im.n_frames != 1:
+        # Pillow's single-frame JPEG handler may omit n_frames entirely.
+        if (im.format not in ("JPEG", "PNG", "WEBP") or im.width*im.height > 24000000
+                or getattr(im, "n_frames", 1) != 1):
             raise ValueError("Unsupported image")
         return ImageOps.exif_transpose(im).convert("RGB")
 
