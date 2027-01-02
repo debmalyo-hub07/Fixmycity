@@ -21,6 +21,10 @@ Tested phase-5/vision at b5466b2 with the Node 24 commands above, `python -m uni
 
 On phase-5/vision, tested 100cb78 with the Node 24 commands above, `python -m unittest ml.test_api ml.test_archive ml.test_commons` (ten passed) and `python -m ml.verify_notebooks` (four passed). [Offline comparison](vision.md#compare-private-batches) covered 46 pending candidates and the loader rejected the second working sheet. No new dependencies. Review repeated credits and metadata before any real training. To roll back, revert the comparison commit and set the private report aside. Neither original inventory changes.
 
+## International source audit, 2027-01-02
+
+Tested phase-5/vision at 1a82bea. The Node 24 commands above passed locally. Run `python -m unittest ml.test_api ml.test_archive ml.test_commons ml.test_source_audit` (13 synthetic tests), `python -m ml.verify_notebooks` (four notebooks) and [the offline publisher audit](vision.md#international-source-audit). No new dependencies. Six training samples passed technical checks and the loader rejected the pending inventory. No complete international image archive has been verified. To roll back, revert the audit commit and set aside the new private folder. Leave existing inventories intact.
+
 ## Outstanding evidence
 
 Mendeley acquisition remains at metadata level after HTTP 403 responses. See the [Zenodo archive review](vision.md#offline-archive-review) for the separate road candidate. No source image has been approved for training and no pretrained weight has been used. Verify licenses and source provenance, label quality, private information removal, group isolation, independent geography and capture conditions. The owner will run the notebooks later. Colab and Drive were never accessed. No inference service has been deployed. The Docker recipe is untested. The independent HTTP service and the browser runtime were exercised on Linux CI.

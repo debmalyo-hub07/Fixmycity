@@ -46,3 +46,5 @@ See the [architecture and ER diagram](database.md) and [Phase 2 evidence](phase-
 - 2027-01-02. Keep the highway crops outside citizen-photo evaluation. Treat individual Commons results as unlabelled candidates. A matching publisher checksum and declared licence permit technical review only. Check credit, rights, privacy and scene grouping before approval.
 
 - 2027-01-02. Compare independent Commons batches before assigning splits. Use credit groups only as review hints and keep coordinates out of comparison reports. Exclude multi-frame originals even when declared JPEG.
+
+- 2027-01-02. Prioritize Brazilian pothole and pLitterStreet pile annotations for offline review. Count frames separately from boxes. Hold RDD2022 media until licensing is reconciled. Keep all images private and compare recording groups before evaluation.

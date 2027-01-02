@@ -28,6 +28,39 @@ The publisher pages below list CC BY 4.0. The following counts are from public f
 
 The difference of 244 entries in QR4Change does not establish that all repeated entries are mislabeled. The same photo may legitimately have a label in each task. Inspect file types and reconcile reviewed labels into a single row. Never count a repeated photo as independent evidence. Record attribution, source link, license notices and modifications. Check rights separately for training, sample display and model distribution. Review pretrained weight terms independently from framework licenses. [Attribution terms](https://creativecommons.org/licenses/by/4.0/)
 
+## International source audit
+
+Source records checked 2027-01-02. Use the free public metadata first. No API key, payment, hosted compute or owner account is required. These findings describe publisher annotations. They do not measure model performance.
+
+| Source | What was verified | Scope and limits |
+| --- | --- | --- |
+| [RDD2022 v1](https://doi.org/10.6084/m9.figshare.21431547.v1) | The listing has 47,420 distinct image entries, with matching XML names for all 38,385 training entries. India contributes 7,706 train and 1,959 test. Other sources are Japan, Czechia, Norway, USA and China, including drone imagery. | The [DOI metadata](https://api.datacite.org/dois/10.6084/m9.figshare.21431547.v1) lists CC BY 4.0. The [file API](https://api.figshare.com/v2/articles/21431547) leaves the licence blank. Reconcile terms and attribution before admitting photos. File names alone cannot establish pothole counts. |
+| [BR-RoadDefects-GoPro](https://zenodo.org/records/24990106) | CC BY 4.0 in both the record and LICENSE. All 15,905 COCO frames matched the metadata. Recording IDs were disjoint across partitions. | Mato Grosso, Brazil. Keep repaired patches separate from open potholes. Highway footage cannot establish phone performance in West Bengal. |
+| [pLitterStreet](https://zenodo.org/records/8288500) | CC BY 4.0 on the record. All 13,064 ten-class image names and per-class instance counts reconciled across partitions and the combined file. | [Study locations](https://arxiv.org/abs/2401.14719) include Sri Lanka, Thailand and Vietnam. Use pile annotations for review. Bins, bags and scattered litter alone do not establish accumulation. Never sum the four-class and ten-class schemes. |
+
+Each entry below gives positive frames / annotated objects. One frame may contain several objects and one incident may appear in several frames.
+
+| Annotation | Train | Validation | Test | All |
+| --- | ---: | ---: | ---: | ---: |
+| Brazil pothole | 376 / 496 | 42 / 64 | 292 / 411 | 710 / 971 |
+| pLitterStreet pile | 573 / 926 | 120 / 209 | 85 / 160 | 778 / 1,295 |
+
+In pLitterStreet, 149 training filename stems also occur in validation or test after dropping a trailing underscore, frame number and .jpg. Flag those possible sequence overlaps before relying on these splits. Preserve the publisher partitions, resolve recording IDs and exclude suspect training groups from independent evaluation. Use only reviewed training groups for calibration. Do not tune on test data. Do not treat the absence of a box as a confirmed negative.
+
+### Reproduce the counts
+
+Place the following original files in the ignored private/phase5/large directory. The owner's local copies already exist. No image ZIPs are needed.
+
+- RDD2022 File_List_CRDDC_RDD2022.txt as RDD2022-list.txt
+- Brazilian annotations.zip and metadata.csv as 24990106-annotations.zip and 24990106-metadata.csv
+- pLitterStreet annotations.zip as 8288500-annotations.zip
+
+Run `python -m ml.source_audit` locally. The audit checks sizes and publisher MD5 transfer checksums, reads named annotation members without extracting archives, and prints counts. Reject incomplete or changed inputs. The tool neither downloads data nor approves rows.
+
+The private large-review directory contains three small training samples per annotated source. Selection favored smaller files from separate recordings or filename groups, so these samples cannot estimate accuracy. Supported ZIP range reads matched all 376 and 573 positive training names to archive entries. Only six examples were decoded and checked against member CRCs, with SHA-256 recorded locally. Whole image archives remain unverified. One sample has a GPS tag. Keep all six offline, pending source, rights, privacy, scene and label review.
+
+[Dhaka Street Cleanliness](https://data.mendeley.com/datasets/23j6fftdyz/1) is a regional lead only. Its inventory returned HTTP 403 and cleanliness grades require relabeling. Exclude [Bangladesh dumping](https://data.mendeley.com/datasets/rkh7nz2rcp/1) under the CC BY 4.0 policy because of its noncommercial restriction. Its stated class counts also sum to 814 against 804 reported originals. [PavSurface](https://zenodo.org/records/20581123) timed out during transfer. Exclude the partial file.
+
 ## Offline archive review
 
 The separate [Major South African highway binary crack dataset](https://zenodo.org/records/7795975) by Hermann Tapamo, Anna Bosman, James Maina and Emile Horak is listed as CC BY 4.0. Preserve credit, [license](https://creativecommons.org/licenses/by/4.0/) and modification history. It can inform crack research. It establishes neither pothole labels nor performance on citizen phone photos in West Bengal. The [RoadDefects-ISeg record](https://zenodo.org/records/17194814) also mentions research and academic use only. Exclude it pending clarification of transferable rights.
@@ -102,7 +135,7 @@ python -m venv .venv
 . .venv/bin/activate
 python -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r ml/requirements.txt
-python -m unittest ml.test_api ml.test_archive ml.test_commons -v
+python -m unittest ml.test_api ml.test_archive ml.test_commons ml.test_source_audit -v
 python -m ml.verify_notebooks
 python -m ml.check start private/smoke
 python -m ml.check resume private/smoke

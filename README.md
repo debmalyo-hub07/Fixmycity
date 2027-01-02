@@ -2,7 +2,7 @@
 
 An independent civic reporting project inspired by SIH 25031. The intended service lets residents document local issues and follow inspection, repairs and review. No municipality receives reports from this repository.
 
-**Phase 5** includes [highway crop review](docs/vision.md#offline-archive-review), [individual photo checks](docs/vision.md#individual-photo-review), [cross-batch comparisons](docs/vision.md#compare-private-batches) and prepares [owner-run vision notebooks](docs/vision.md) and an independent CPU inference rehearsal. Training and inference checks use generated patterns only. There is no approved trained civic model. See the [current handoff](docs/phase-05.md).
+**Phase 5** includes [highway crop review](docs/vision.md#offline-archive-review), [individual photo checks](docs/vision.md#individual-photo-review), [cross-batch comparisons](docs/vision.md#compare-private-batches) and [international dataset audits](docs/vision.md#international-source-audit). It provides [owner-run vision notebooks](docs/vision.md) and an independent CPU inference rehearsal. Training and inference checks use generated patterns only. There is no approved trained civic model. See the [current handoff](docs/phase-05.md).
 
 **Phase 4** adds [private reporting](docs/reporting.md) to the [local account portals](docs/authentication.md). Try a fictional complaint from first photo to tracking ID. The rehearsal uses Better Auth and PostgreSQL with fictional accounts and a local mailbox. Public intake and live inference remain disabled.
 
