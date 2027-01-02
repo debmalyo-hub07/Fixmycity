@@ -53,11 +53,28 @@ The local train-triage.csv contains original row numbers and per-image measureme
 
 ## Individual photo review
 
-The private Commons batch contains 22 distinct original JPEGs from 17 distinct credit strings. Eight came from pothole searches and fourteen from waste searches. These are retrieval hints only. Six originals have an EXIF GPS tag. Keep originals offline, including their metadata. No within-batch pair triggered the four-bit check. Review scene overlap manually even when that check is clear.
+The first private Commons batch contains 22 distinct original JPEGs from 17 distinct credit strings. Eight came from pothole searches and fourteen from waste searches. These are retrieval hints only. Six originals have an EXIF GPS tag. Keep originals offline, including their metadata. No within-batch pair triggered the four-bit check. Review scene overlap manually even when that check is clear.
 
 To reproduce intake on a fresh private workspace, save a numeric page ID's original as `private/phase5/commons/<id>.jpg` and the corresponding Commons API page object as `item-<id>.json`. Request one imageinfo revision with url, extmetadata, sha1, size, mime and timestamp. Run `python -m ml.commons` once. It checks declared own work, CC BY 4.0 fields, byte count, publisher checksum, JPEG decoding and oriented dimensions. A failed batch leaves no completed directory. The local metadata itself must come from a trusted retrieval. The tool cannot establish ownership.
 
 Open `private/phase5/quarantine/commons-review/review-1.html` offline. Keep review.csv unchanged. The owner's working.csv adds original row, metadata flag and retrieval hint. For a new batch copy review.csv to working.csv before editing. Verify the source page, revision, attribution and any conflicting terms for each item. Reject unclear rights. Inspect visible personal information and metadata even on unflagged files. Create separate sanitized derivatives only after approval, preserving private linkage, credits, licence and modification history. Recompute digests for derivatives. Review labels independently, group by incident and capture sequence, then check similarity across all sources before splitting. Never upload the quarantine to Colab.
+
+### Compare private batches
+
+The second intake checked 25 source checksums and page declarations. One apparent JPEG decoded as a two-frame MPO and was excluded. Keep multi-frame files out of the input directory. The other 24 yielded 18 pothole and six waste search results. Both batches together contain 46 pending candidates (26 pothole and 20 waste search results). These counts describe searches, not verified labels or independent incidents.
+
+On a fresh workspace with the first batch and separate second inputs in private/phase5/commons-b, run once from the repository root. The owner's copy already has these outputs.
+
+```sh
+python -c "from pathlib import Path; from ml.commons import build; d=Path('private/phase5'); build(d/'commons-b', d/'quarantine/commons-b-review')"
+python -m ml.compare_batches commons-review commons-b-review
+```
+
+Open batch-comparison.csv in private/phase5/quarantine. Each reference gives the folder and original review.csv row number. The command rechecks SHA-256 before comparing oriented images. It refuses changed files, repeated batches and existing output. Archive the prior report privately before adding a batch. Keep working.csv edits separate.
+
+- No repeated SHA-256 or difference hashes within four bits appeared across 46 images. Different views of the same incident may still match by eye.
+- Of 31 normalized credit strings, ten repeat across 25 files. Compare those photos together first. Numeric credit groups depend on input order and do not establish creator identity or scene boundaries.
+- Sixteen originals carry an EXIF GPS tag. The report stores only its presence. Check all files for other metadata and visible private details manually. Keep labels and splits blank until review.
 
 ## Review sheet
 
