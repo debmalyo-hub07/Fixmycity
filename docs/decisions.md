@@ -42,3 +42,5 @@ See the [architecture and ER diagram](database.md) and [Phase 2 evidence](phase-
 - Test MobileNetV3 Small and Large and EfficientNet-B0. Keep supervised learning separate from duplicate clustering and active labeling experiments. Reserve reinforcement learning for a separately reviewed future problem.
 - Keep unverified data, checkpoints and citizen contributions outside the repository. Use separate calibration groups. Model selection and testing do not automatically authorize release. See the [dataset audit and instructions](vision.md) and [remaining work](phase-05.md).
 - Keep the Zenodo highway archive in local quarantine. Preserve the original partitions and retain held-out occurrences when removing exact duplicates from training. Only the review tools and aggregate findings belong in Git. Defer RoadDefects-ISeg while its reuse terms remain ambiguous. The owner still controls Colab.
+
+- 2027-01-02. Keep the highway crops outside citizen-photo evaluation. Treat individual Commons results as unlabelled candidates. A matching publisher checksum and declared licence permit technical review only. Check credit, rights, privacy and scene grouping before approval.

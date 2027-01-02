@@ -13,6 +13,10 @@
 
 [Review tools at 74eff30](https://github.com/debmalyo-hub07/Fixmycity/actions/runs/53256282020) passed all four jobs. Run `python -m unittest ml.test_api ml.test_archive -v` for the synthetic checks. These cover partial transfers, unsafe archive paths, repeated images across partitions, offline links and comparison of the hash index with exhaustive search. The actual archive is held locally. CI never reads it.
 
+## Private intake extension, 2027-01-02
+
+Tested phase-5/vision at b5466b2 with the Node 24 commands above, `python -m unittest ml.test_api ml.test_archive ml.test_commons -v` (nine passed) and `python -m ml.verify_notebooks` (four passed). Local `python -m ml.commons` indexed 22 candidates. Rechecked SHA-256 on the copies and confirmed the loader rejected the pending sheet. See [suitability and privacy findings](vision.md#training-crop-suitability). Keep both batches offline. To roll back this intake, stop using the new sheet and revert the importer commit. Preserve any local review decisions.
+
 ## Outstanding evidence
 
 Mendeley acquisition remains at metadata level after HTTP 403 responses. See the [Zenodo archive review](vision.md#offline-archive-review) for the separate road candidate. No source image has been approved for training and no pretrained weight has been used. Verify licenses and source provenance, label quality, private information removal, group isolation, independent geography and capture conditions. The owner will run the notebooks later. Colab and Drive were never accessed. No inference service has been deployed. The Docker recipe is untested. The independent HTTP service and the browser runtime were exercised on Linux CI.

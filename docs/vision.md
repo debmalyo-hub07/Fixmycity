@@ -45,6 +45,20 @@ The local audit decoded 14,000 JPEG entries at 200 × 200. Seven repeated byte s
 
 No row is approved. Confirm rights, privacy, scene groups and visible labels before moving only eligible files and their edited rows into public-reviewed. Use the exact file paths relative to the new sheet. Reserve calibration groups from training only. Do not automatically infer an undamaged road or absence of other issues from a negative crack label. Check the notebook's current code revision before an owner-run training session.
 
+### Training crop suitability
+
+Using working.csv on 2027-01-02, we rechecked each training SHA-256 and 64-bit difference hash. Compare each train hash against only the validation and test hashes at Hamming distance up to four. Of 11,193 train crops, 984 matched at least once (27,134 train-to-holdout pairs). The earlier 29,228 count includes other partition combinations. No held-out image needed decoding in this pass.
+
+The local train-triage.csv contains original row numbers and per-image measurements. On oriented RGB converted to Pillow L, median within-image population standard deviation was 7.63 on a 0-255 scale. No tile was constant. Of the 27,134 pairs, 26,609 involved train tiles with standard deviation below 10. Low contrast may explain some matches. This descriptive threshold cannot decide duplication. No train crop provided an EXIF camera model. Keep the source separate for possible crack research until scene grouping is defensible. Omit it from phone-photo evaluation.
+
+## Individual photo review
+
+The private Commons batch contains 22 distinct original JPEGs from 17 distinct credit strings. Eight came from pothole searches and fourteen from waste searches. These are retrieval hints only. Six originals have an EXIF GPS tag. Keep originals offline, including their metadata. No within-batch pair triggered the four-bit check. Review scene overlap manually even when that check is clear.
+
+To reproduce intake on a fresh private workspace, save a numeric page ID's original as `private/phase5/commons/<id>.jpg` and the corresponding Commons API page object as `item-<id>.json`. Request one imageinfo revision with url, extmetadata, sha1, size, mime and timestamp. Run `python -m ml.commons` once. It checks declared own work, CC BY 4.0 fields, byte count, publisher checksum, JPEG decoding and oriented dimensions. A failed batch leaves no completed directory. The local metadata itself must come from a trusted retrieval. The tool cannot establish ownership.
+
+Open `private/phase5/quarantine/commons-review/review-1.html` offline. Keep review.csv unchanged. The owner's working.csv adds original row, metadata flag and retrieval hint. For a new batch copy review.csv to working.csv before editing. Verify the source page, revision, attribution and any conflicting terms for each item. Reject unclear rights. Inspect visible personal information and metadata even on unflagged files. Create separate sanitized derivatives only after approval, preserving private linkage, credits, licence and modification history. Recompute digests for derivatives. Review labels independently, group by incident and capture sequence, then check similarity across all sources before splitting. Never upload the quarantine to Colab.
+
 ## Review sheet
 
 Keep FIXTURE false only for a deliberate, reviewed real run. Under public-reviewed create images/ with cleared source files. No archives, scripts, symlinks or unreviewed third-party media. The first run of notebook 01 creates review.csv. Pause before the audit cell. Keep the original copy. Use a text editor or spreadsheet with automatic formula execution disabled. The file paths are relative to the sheet. Preserve the bytes and SHA-256. Do not place data in Git.
@@ -71,7 +85,7 @@ python -m venv .venv
 . .venv/bin/activate
 python -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r ml/requirements.txt
-python -m unittest ml.test_api -v
+python -m unittest ml.test_api ml.test_archive ml.test_commons -v
 python -m ml.verify_notebooks
 python -m ml.check start private/smoke
 python -m ml.check resume private/smoke
