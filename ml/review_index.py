@@ -51,8 +51,20 @@ def make(folder):
                 raise ValueError("Bad comparison reference")
             links = ", ".join(link((n-2)//PAGE_SIZE+1,str(n),f"#r{n}") for n in matches)
             group = escape(r["publisher_partition"]+" / "+r["source_class"])
+            flags = []
+            if r.get("gps_tag_present") == "True":
+                flags.append("GPS tag present")
+            if r.get("heldout_prefix") == "check":
+                flags.append("Possible held-out sequence")
+            if r.get("exact_copy_of"):
+                flags.append("Exact copy")
+            if r.get("recording_hint"):
+                flags.append("Source group " + escape(r["recording_hint"]))
+            if "object_count" in r:
+                group = f'<details><summary>Publisher hint</summary>{group}</details>'
             items.append(f'<article id="r{i}"><a href="{path}"><img loading="lazy" alt="Row {i}" src="{path}"></a>'
                          f'<strong>Row {i}</strong><small>{group}</small>'
+                         + (f'<div>{" · ".join(flags)}</div>' if flags else '')
                          + (f'<div>Compare with {links}</div>' if links else '') + '</article>')
         with (folder/f"review-{page}.html").open("x",encoding="utf8") as f:
             f.write(HTML+nav+"<main>"+"".join(items)+"</main>"+nav+"</body></html>")
