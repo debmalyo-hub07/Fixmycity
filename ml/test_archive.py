@@ -10,6 +10,7 @@ from zipfile import ZipFile
 from PIL import Image
 from .audit_archive import audit, candidates, verify
 from .data import read, SimilarityIndex
+from .review_index import make
 
 
 class ImportChecks(unittest.TestCase):
@@ -60,5 +61,10 @@ class ImportChecks(unittest.TestCase):
                 rows = list(csv.DictReader(f))
             self.assertEqual(len(rows),2)
             self.assertTrue(all(r["review"]=="pending" and not r["Damaged roads"] for r in rows))
+            self.assertEqual(make(review.parent),1)
+            page = (review.parent/"review-1.html").read_text(encoding="utf8")
+            self.assertIn('href="review-1.html#r2"',page)
+            self.assertNotIn("https:",page)
+            self.assertNotIn("<script",page)
             with self.assertRaises(ValueError):
                 read(review,require_all=False)
