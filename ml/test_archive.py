@@ -1,0 +1,64 @@
+"""Small synthetic archives only. The test runner never contacts dataset hosts."""
+from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import csv
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+from PIL import Image
+from .audit_archive import audit, candidates, verify
+from .data import read, SimilarityIndex
+
+
+class ImportChecks(unittest.TestCase):
+    def test_index_matches_exhaustive_search(self):
+        import random
+        rng = random.Random(23)
+        base = [rng.getrandbits(64) for _ in range(80)]
+        values = [x ^ sum(1<<i for i in rng.sample(range(64),k))
+                  for x in base for k in range(7)]
+        index = SimilarityIndex()
+        for i,h in enumerate(values):
+            expected = [j for j,v in enumerate(values[:i]) if (v^h).bit_count()<=4]
+            self.assertEqual(index.insert(h),expected)
+
+    def test_incomplete_download_cannot_be_accepted(self):
+        with TemporaryDirectory() as t:
+            path = Path(t)/"7795975.zip"
+            path.write_bytes(b"partial")
+            with self.assertRaises(ValueError):
+                verify(path,"7795975")
+            self.assertFalse((Path(t)/"7795975-review").exists())
+
+    def test_cannot_escape_quarantine(self):
+        buf = BytesIO()
+        with ZipFile(buf,"w") as z:
+            z.writestr("../untrusted.png", b"fake")
+        with ZipFile(buf) as z, self.assertRaises(ValueError):
+            list(candidates(z))
+
+    def test_duplicate_held_and_labels_unapproved(self):
+        with TemporaryDirectory() as t:
+            base = Path(t)
+            image = BytesIO()
+            Image.new("RGB",(64,64),color="gray").save(image,"PNG")
+            with ZipFile(base/"7795975.zip","w") as z:
+                z.writestr("train/positive/scene.png",image.getvalue())
+                z.writestr("test/negative/other.png",image.getvalue())
+                z.writestr("readme.txt",b"ignored")
+            with patch("ml.audit_archive.verify",return_value="fixture"):
+                report = audit(base,"7795975")
+                with self.assertRaises(FileExistsError):
+                    audit(base,"7795975")
+            self.assertEqual(report["counts"]["cross_partition_pixels"],1)
+            self.assertEqual(report["counts"]["different_class_pairs"],1)
+            self.assertEqual(report["distinct_bytes"],1)
+            review = base/"7795975-review"/"review.csv"
+            with review.open() as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(len(rows),2)
+            self.assertTrue(all(r["review"]=="pending" and not r["Damaged roads"] for r in rows))
+            with self.assertRaises(ValueError):
+                read(review,require_all=False)

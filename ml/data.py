@@ -36,6 +36,25 @@ def fingerprint(im):
     return int.from_bytes(np.packbits(p[:, 1:] > p[:, :-1]).tobytes(), "big")
 
 
+class SimilarityIndex:
+    """Index exact candidates for Hamming distance <= 4 across 64-bit hashes."""
+    def __init__(self):
+        self.buckets = {}
+        self.values = []
+
+    def insert(self, h):
+        # With at most four changed bits at least one of five bands is unchanged.
+        candidates = set()
+        for offset in range(0,64,13):
+            band = (offset,(h>>offset)&8191)
+            bucket = self.buckets.setdefault(band,[])
+            candidates.update(bucket)
+            bucket.append(len(self.values))
+        matches = sorted(j for j in candidates if (self.values[j]^h).bit_count()<=4)
+        self.values.append(h)
+        return matches
+
+
 def inventory(root):
     """Local images only. Never infer other task labels from folder names."""
     files = sorted(p for p in root.rglob("*") if p.suffix.lower() in {".jpg", ".jpeg", ".webp", ".png"})
@@ -53,6 +72,7 @@ def inventory(root):
 
 def read(sheet, fixture=False, require_all=True):
     rows, hashes, groups, near = [], set(), {}, []
+    index = SimilarityIndex()
     with sheet.open(encoding="utf-8-sig", newline="") as f:
         for i, r in enumerate(csv.DictReader(f), 2):
             if r["review"] != "approved":
@@ -80,10 +100,11 @@ def read(sheet, fixture=False, require_all=True):
             if max(r["y"]) < 0:
                 raise ValueError(f"No reviewed labels at row {i}")
             h = fingerprint(picture(path))
-            for h2, other, confirmed, j in near:
-                if split != other and (h ^ h2).bit_count() <= 4 and not (confirmed and r["similarity"] == "distinct"):
+            for match in index.insert(h):
+                other, confirmed, j = near[match]
+                if split != other and not (confirmed and r["similarity"] == "distinct"):
                     raise ValueError(f"Review near-duplicate rows {j} and {i} before splitting")
-            near.append((h, split, r["similarity"] == "distinct", i))
+            near.append((split, r["similarity"] == "distinct", i))
             r["path"] = path
             rows.append(r)
     if not rows or (require_all and set(groups.values()) != set(SPLITS)):
