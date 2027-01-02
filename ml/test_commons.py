@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from PIL import Image
 from ml.commons import LICENSE, build
+from ml.compare_batches import compare, save
 from ml.data import LABELS, read
 
 
@@ -49,6 +50,36 @@ class CommonsTest(unittest.TestCase):
             read(sheet, require_all=False)
         with self.assertRaises(ValueError):
             build(self.root, self.dest)
+
+    def test_compare_across_batches(self):
+        self.write()
+        names = ["commons-review", "commons-b-review", "commons-c-review"]
+        for name in names[:2]:
+            build(self.root, self.root/name)
+        exif = Image.Exif()
+        exif[34853] = {1: "N"}
+        Image.new("RGB", (10, 20), "white").save(self.photo, exif=exif)
+        raw = self.photo.read_bytes()
+        self.info.update(size=len(raw), sha1=hashlib.sha1(raw, usedforsecurity=False).hexdigest())
+        self.write()
+        build(self.root, self.root/names[2])
+        self.assertEqual(save(self.root, names), 3)
+        report = (self.root/"batch-comparison.csv").read_text()
+        self.assertNotIn("Fixture", report)
+        a, b, c = csv.DictReader(report.splitlines())
+        self.assertEqual(b["exact_copy_of"], a["reference"])
+        self.assertFalse(b["similar_to"])
+        self.assertEqual(c["similar_to"].split(), [a["reference"], b["reference"]])
+        self.assertEqual(c["credit_group"], a["credit_group"])
+        self.assertEqual([a["gps_tag_present"], c["gps_tag_present"]], ["False", "True"])
+        with self.assertRaises(FileExistsError):
+            save(self.root, names)
+        for invalid in (names[:1], names[:1]*2, [names[0], "../commons-review"]):
+            with self.assertRaises(ValueError):
+                compare(self.root, invalid)
+        next((self.root/names[0]/"images").glob("*.jpg")).write_bytes(b"modified")
+        with self.assertRaisesRegex(ValueError, "modified"):
+            compare(self.root, names)
 
     def test_denials_leave_no_sheet(self):
         fields = self.info["extmetadata"]
