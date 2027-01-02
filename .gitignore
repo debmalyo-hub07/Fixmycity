@@ -27,6 +27,14 @@ datasets/
 models/
 *.onnx
 *.pt
+*.pth
+*.ckpt
+*.pkl
+*.onnx.data
+*.part
+*.npz
+.ipynb_checkpoints/
+ml/runs/
 *.safetensors
 *.h5
 *.tflite

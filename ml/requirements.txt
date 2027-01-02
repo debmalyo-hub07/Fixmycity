@@ -1,0 +1,9 @@
+-r runtime.txt
+torch>=2.8,<3
+torchvision>=0.23,<1
+scikit-learn>=1.5,<2
+scipy>=1.13,<2
+onnx>=1.17,<2
+onnxscript>=0.4,<1
+httpx>=0.28,<1
+nbformat>=5.10,<6
